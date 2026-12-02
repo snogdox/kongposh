@@ -3,7 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { URL } = require('url');
-const { readDb, writeDb } = require('./src/db');
+const { loadEnv } = require('./src/env');
+
+loadEnv();
+
+const db = require('./src/db');
 const {
   hashPassword,
   verifyPassword,
@@ -125,21 +129,21 @@ const server = http.createServer(async (req, res) => {
     // 1. HEALTH & CATALOG APIs
     // =========================================================================
     if (method === 'GET' && pathname === '/api/health') {
-      const db = readDb();
+      const [products, orders] = await Promise.all([db.getProducts(), db.getAllOrders()]);
       return sendJson(res, 200, {
         ok: true,
         service: 'Kongposh Heritage Storefront API',
-        productsCount: db.products.length,
-        ordersCount: db.orders.length,
+        database: db.getDatabaseMode(),
+        productsCount: products.length,
+        ordersCount: orders.length,
       });
     }
 
     if (method === 'GET' && pathname === '/api/products') {
-      const db = readDb();
       const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
       const category = (reqUrl.searchParams.get('category') || 'all').trim().toLowerCase();
 
-      let items = db.products;
+      let items = await db.getProducts();
       if (category && category !== 'all') {
         items = items.filter((p) => p.category.toLowerCase() === category);
       }
@@ -152,13 +156,12 @@ const server = http.createServer(async (req, res) => {
             p.origin.toLowerCase().includes(q)
         );
       }
-      return sendJson(res, 200, { products: items });
+      return sendJson(res, 200, { products: items, database: db.getDatabaseMode() });
     }
 
     if (method === 'GET' && pathname.startsWith('/api/batches/')) {
       const code = decodeURIComponent(pathname.replace('/api/batches/', '')).trim().toUpperCase();
-      const db = readDb();
-      const batch = db.batches.find((b) => b.code.toUpperCase() === code);
+      const batch = await db.getBatch(code);
       if (!batch) {
         return sendJson(res, 404, {
           verified: false,
@@ -187,13 +190,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'Your shopping bag is empty.' });
       }
 
-      const db = readDb();
+      const products = await db.getProducts();
       const verifiedItems = [];
       let subtotal = 0;
       let totalGstIncluded = 0;
 
       for (const reqItem of items) {
-        const product = db.products.find((p) => p.id === reqItem.productId);
+        const product = products.find((p) => p.id === reqItem.productId);
         if (!product) {
           return sendJson(res, 400, { error: `Unknown product: ${reqItem.productId}` });
         }
@@ -212,9 +215,6 @@ const server = http.createServer(async (req, res) => {
 
         subtotal += lineTotal;
         totalGstIncluded += gstPart;
-
-        // Decrement stock
-        product.stock -= qty;
 
         verifiedItems.push({
           productId: product.id,
@@ -237,7 +237,7 @@ const server = http.createServer(async (req, res) => {
         year: 'numeric',
       });
 
-      const newOrder = {
+      const createdOrder = await db.createOrder({
         orderId,
         userId: session ? session.userId : null,
         date: formattedDate,
@@ -257,16 +257,13 @@ const server = http.createServer(async (req, res) => {
         gstIncluded: totalGstIncluded,
         total: subtotal,
         status: 'Confirmed',
-      };
-
-      db.orders.unshift(newOrder);
-      writeDb(db);
+      });
 
       return sendJson(res, 201, {
         success: true,
         order: {
-          ...newOrder,
-          timeline: buildTimeline(newOrder.status, newOrder.date),
+          ...createdOrder,
+          timeline: buildTimeline(createdOrder.status, createdOrder.date),
         },
       });
     }
@@ -276,8 +273,7 @@ const server = http.createServer(async (req, res) => {
       if (!orderId) {
         return sendJson(res, 400, { error: 'Order ID is required' });
       }
-      const db = readDb();
-      const order = db.orders.find((o) => o.orderId.toUpperCase() === orderId);
+      const order = await db.getOrderById(orderId);
       if (!order) {
         return sendJson(res, 404, { error: `No order found with ID "${orderId}".` });
       }
@@ -315,18 +311,15 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
       }
 
-      const db = readDb();
       const cleanEmail = email ? String(email).trim().toLowerCase() : '';
       const cleanPhone = phone ? normalizePhone(phone) : '';
 
-      const existing = db.users.find(
-        (u) => (cleanEmail && u.email === cleanEmail) || (cleanPhone && u.phone === cleanPhone)
-      );
+      const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: cleanPhone });
       if (existing) {
         return sendJson(res, 409, { error: 'An account with this email or mobile already exists.' });
       }
 
-      const newUser = {
+      const newUser = await db.createUser({
         id: `usr_${crypto.randomUUID().slice(0, 8)}`,
         name: String(name).trim(),
         email: cleanEmail,
@@ -337,10 +330,7 @@ const server = http.createServer(async (req, res) => {
         city: city ? String(city).trim() : '',
         pin: pin ? String(pin).trim() : '',
         createdAt: new Date().toISOString(),
-      };
-
-      db.users.push(newUser);
-      writeDb(db);
+      });
 
       const token = signSession({ userId: newUser.id, role: newUser.role, name: newUser.name });
       return sendJson(
@@ -358,13 +348,15 @@ const server = http.createServer(async (req, res) => {
       }
 
       const clean = String(identifier).trim();
-      const cleanEmail = clean.toLowerCase();
-      const cleanPhone = normalizePhone(clean);
+      const cleanEmail = clean.includes('@') ? clean.toLowerCase() : '';
+      const cleanPhone = !clean.includes('@') ? normalizePhone(clean) : '';
 
-      const db = readDb();
-      const user = db.users.find(
-        (u) => u.email === cleanEmail || u.phone === cleanPhone || u.phone === clean
-      );
+      const user = await db.findUserByIdentifier({
+        email: cleanEmail,
+        phone: cleanPhone,
+        raw: clean,
+      });
+
       if (!user || !verifyPassword(password, user.passwordHash)) {
         return sendJson(res, 401, { error: 'Invalid credentials. Please try again.' });
       }
@@ -392,18 +384,12 @@ const server = http.createServer(async (req, res) => {
       if (!session) {
         return sendJson(res, 200, { authenticated: false, user: null, orders: [] });
       }
-      const db = readDb();
-      const user = db.users.find((u) => u.id === session.userId);
+      const user = await db.getUserById(session.userId);
       if (!user) {
         return sendJson(res, 200, { authenticated: false, user: null, orders: [] });
       }
 
-      const userOrders = db.orders.filter(
-        (o) =>
-          o.userId === user.id ||
-          (user.phone && o.customer.phone === user.phone)
-      );
-
+      const userOrders = await db.getUserOrders(user);
       return sendJson(res, 200, {
         authenticated: true,
         user: sanitizeUser(user),
@@ -421,23 +407,23 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (method === 'GET' && pathname === '/api/admin/overview') {
-        const db = readDb();
-        const totalRevenue = db.orders
+        const [orders, products] = await Promise.all([db.getAllOrders(), db.getProducts()]);
+        const totalRevenue = orders
           .filter((o) => o.status !== 'Cancelled')
           .reduce((sum, o) => sum + o.total, 0);
-        const pendingCod = db.orders.filter(
+        const pendingCod = orders.filter(
           (o) => o.status !== 'Delivered' && o.status !== 'Cancelled'
         ).length;
 
         return sendJson(res, 200, {
           metrics: {
-            totalOrders: db.orders.length,
+            totalOrders: orders.length,
             totalRevenue,
             pendingCod,
-            totalProducts: db.products.length,
+            totalProducts: products.length,
           },
-          orders: db.orders,
-          products: db.products,
+          orders,
+          products,
         });
       }
 
@@ -449,12 +435,8 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 400, { error: 'Invalid status value.' });
         }
 
-        const db = readDb();
-        const order = db.orders.find((o) => o.orderId === orderId);
+        const order = await db.updateOrderStatus(orderId, status);
         if (!order) return sendJson(res, 404, { error: 'Order not found.' });
-
-        order.status = status;
-        writeDb(db);
         return sendJson(res, 200, { success: true, order });
       }
 
@@ -466,12 +448,8 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 400, { error: 'Stock must be a non-negative integer.' });
         }
 
-        const db = readDb();
-        const product = db.products.find((p) => p.id === productId);
+        const product = await db.updateProductStock(productId, parsedStock);
         if (!product) return sendJson(res, 404, { error: 'Product not found.' });
-
-        product.stock = parsedStock;
-        writeDb(db);
         return sendJson(res, 200, { success: true, product });
       }
     }
@@ -500,9 +478,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Ensure database is initialized on boot
-readDb();
-
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.warn(`Port ${PORT} is busy, selecting next available port...`);
@@ -513,16 +488,35 @@ server.on('error', (err) => {
   }
 });
 
-server.listen(PORT, () => {
-  const addr = server.address();
-  const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
-  console.log('');
-  console.log('====================================================');
-  console.log('  KONGPOSH HERITAGE STOREFRONT & NODE.JS BACKEND');
-  console.log('====================================================');
-  console.log(`  Storefront : http://localhost:${actualPort}`);
-  console.log(`  Admin Panel: http://localhost:${actualPort}/admin`);
-  console.log(`  API Health : http://localhost:${actualPort}/api/health`);
-  console.log('====================================================');
-  console.log('');
-});
+db.initDatabase()
+  .then(({ mode }) => {
+    server.listen(PORT, () => {
+      const addr = server.address();
+      const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
+      console.log('');
+      console.log('====================================================');
+      console.log('  KONGPOSH HERITAGE STOREFRONT & NODE.JS BACKEND');
+      console.log('====================================================');
+      const fallbackHint = (process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.SUPABASE_DB_URL)
+        ? 'Check Postgres connection / install pg with "npm install pg"'
+        : (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)
+          ? 'Add DATABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env to connect Supabase'
+          : 'Set DATABASE_URL (or SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY) in .env';
+      const dbLabel =
+        mode === 'postgres'
+          ? 'Supabase PostgreSQL (Direct Postgres Connected)'
+          : mode === 'supabase'
+            ? 'Supabase PostgreSQL (REST API Connected)'
+            : `Local JSON Fallback (${fallbackHint})`;
+      console.log(`  Database   : ${dbLabel}`);
+      console.log(`  Storefront : http://localhost:${actualPort}`);
+      console.log(`  Admin Panel: http://localhost:${actualPort}/admin`);
+      console.log(`  API Health : http://localhost:${actualPort}/api/health`);
+      console.log('====================================================');
+      console.log('');
+    });
+  })
+  .catch((err) => {
+    console.error('Database initialization failed:', err);
+    process.exit(1);
+  });

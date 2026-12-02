@@ -1,673 +1,564 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kongposh — Kashmiri Saffron, Pashmina &amp; Heritage Crafts</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#9E2A2B',
-        'on-primary': '#FAF7F2',
-        'primary-container': '#FFEDEB',
-        'on-primary-container': '#410004',
-        'secondary': '#B8860B',
-        'on-secondary': '#1F1B18',
-        'tertiary': '#3A4F41',
-        'on-tertiary': '#FAF7F2',
-        'surface': '#FAF7F2',
-        'on-surface': '#1F1B18',
-        'surface-container': '#F2ECE1',
-        'on-surface-variant': '#58413F',
-        'outline': '#E5DEC9',
-        'outline-variant': '#C8C6C2',
-        'walnut-deep': '#1F1B18',
-        'on-walnut-deep': '#F2ECE1',
-        'saffron-crimson': '#9E2A2B',
-        'antique-brass': '#B8860B',
-        'chinar-sage': '#3A4F41',
-        'raw-silk': '#FAF7F2',
-        'soft-parchment': '#F2ECE1',
-        'hairline-border': '#E5DEC9',
-        'error': '#BA1A1A',
-        'on-error': '#FFFFFF',
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#8B2627',
+            'on-primary': '#FAF7F2',
+            secondary: '#A67C2E',
+            tertiary: '#3A4F41',
+            surface: '#FAF7F2',
+            'on-surface': '#1B1815',
+            'surface-container': '#F3EDE2',
+            'on-surface-variant': '#635A52',
+            outline: '#E2D9C8',
+            'walnut-deep': '#1B1815',
+            'on-walnut-deep': '#F3EDE2',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            body: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif'],
+          },
+        },
       },
-      borderRadius: {
-        'none': '0px',
-        'xs': '2px',
-        'DEFAULT': '2px',
-        'sm': '2px',
-        'md': '4px',
-        'lg': '4px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '48px',
-        'page-margin': '20px',
-      },
-      fontFamily: {
-        'display': ['"Cormorant Garamond"', 'sans-serif'],
-        'headline': ['"Cormorant Garamond"', 'sans-serif'],
-        'title': ['"Cormorant Garamond"', 'sans-serif'],
-        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
-        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
-      },
-      fontSize: {
-        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '500' }],
-        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
-        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
-        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '500' }],
-        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.75px', fontWeight: '600' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
-        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
-        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.75px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '240ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-[#EFE8DA] text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary sm:py-6">
-  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface border-x sm:border border-outline shadow-[0_24px_64px_-16px_rgba(31,27,24,0.16)] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
 
-    <!-- 1. Top Utility Bar -->
-    <div class="bg-walnut-deep text-on-walnut-deep px-gutter-md py-2 text-center border-b border-secondary/35">
-      <p data-design-text-token="label-sm" class="font-label text-label-sm tracking-[0.14em] uppercase">
-        Complimentary Insured Shipping Across India • Cash on Delivery
-      </p>
-    </div>
+  <!-- Announcement Strip -->
+  <div class="bg-walnut-deep text-on-walnut-deep text-center py-2 px-4 text-[11px] tracking-[0.16em] uppercase">
+    Complimentary Insured Shipping Across India &middot; Cash on Delivery Available
+  </div>
 
-    <!-- 2. Sticky Editorial Header -->
-    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-outline px-gutter-md py-3.5 flex items-center justify-between shadow-[0_1px_12px_rgba(31,27,24,0.04)]">
-      <!-- Left: Hand-drawn Saffron Crocus Line-Art Logo -->
-      <a href="#top" aria-label="Kongposh Home" class="inline-flex items-center text-primary hover:opacity-80 transition-opacity duration-state-change">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M16 28V16" stroke="#1F1B18" stroke-width="1.2" stroke-linecap="round"></path>
-          <path d="M16 22C12.5 21.5 10 18.5 10 14.5C10 11 12.5 8 16 6C19.5 8 22 11 22 14.5C22 18.5 19.5 21.5 16 22Z" stroke="#1F1B18" stroke-width="1.15" stroke-linejoin="round"></path>
-          <path d="M16 17C14 14 11.5 12 9 12.5C8.5 16 11 20 16 22" stroke="#1F1B18" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></path>
-          <path d="M16 17C18 14 20.5 12 23 12.5C23.5 16 21 20 16 22" stroke="#1F1B18" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></path>
-          <!-- Three Saffron Stigmas -->
-          <path d="M16 15V7.5M16 15C15 12 13.5 10 12.5 8.5M16 15C17 12 18.5 10 19.5 8.5" stroke="#9E2A2B" stroke-width="1.35" stroke-linecap="round"></path>
-          <circle cx="16" cy="7" r="0.9" fill="#9E2A2B"></circle>
-          <circle cx="12.3" cy="8.2" r="0.85" fill="#9E2A2B"></circle>
-          <circle cx="19.7" cy="8.2" r="0.85" fill="#9E2A2B"></circle>
-        </svg>
-      </a>
-
-      <!-- Center: KONGPOSH in spaced serif capitals -->
-      <a href="#top" class="font-display text-title-lg tracking-widest uppercase text-on-surface font-semibold">
-        KONGPOSH
-      </a>
-
-      <!-- Right: Minimalist Outline Icons -->
-      <nav aria-label="Store utilities" class="flex items-center gap-gutter-xs">
-        <button id="btn-search" onclick="openSearchModal()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search store" class="inline-flex items-center justify-center w-8 h-8 text-on-surface hover:text-primary rounded-xs transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]">search</span>
-        </button>
-        <button id="btn-account" onclick="openAccountModal()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Account" class="inline-flex items-center justify-center w-8 h-8 text-on-surface hover:text-primary rounded-xs transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]">person</span>
-        </button>
-        <button id="btn-cart" onclick="openCartDrawer()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Shopping bag" class="relative inline-flex items-center justify-center w-8 h-8 text-on-surface hover:text-primary rounded-xs transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-          <span id="cart-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 bg-primary text-on-primary rounded-xs font-label text-label-sm tabular-nums">
-            <span data-design-text-token="label-sm" id="cart-count-value">0</span>
-          </span>
-        </button>
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-outline">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+      <!-- Desktop Nav Links -->
+      <nav aria-label="Primary categories" class="hidden md:flex items-center gap-7 text-[12px] tracking-[0.12em] uppercase text-on-surface-variant">
+        <a href="#collection" onclick="filterCategory('saffron')" class="hover:text-on-surface transition-colors">Saffron</a>
+        <a href="#collection" onclick="filterCategory('pashmina')" class="hover:text-on-surface transition-colors">Pashmina</a>
+        <a href="#collection" onclick="filterCategory('dryfruits')" class="hover:text-on-surface transition-colors">Orchard</a>
+        <a href="#collection" onclick="filterCategory('woodwork')" class="hover:text-on-surface transition-colors">Woodwork</a>
       </nav>
-    </header>
 
-    <main id="top" class="flex-1 flex flex-col">
+      <!-- Mobile Menu / Filter Trigger -->
+      <button type="button" onclick="openSearchModal()" class="md:hidden text-[12px] tracking-[0.12em] uppercase text-on-surface">
+        Catalog
+      </button>
 
-      <!-- 3. Editorial Hero Section -->
-      <section class="relative w-full border-b border-outline">
-        <div class="relative aspect-[3/4] w-full overflow-hidden bg-walnut-deep group">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Bunch_of_blooming_saffron_flowers.jpg" onerror="this.src='https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=1080&q=85'" alt="Blooming Kashmiri Mongra saffron crocus flowers in Pampore Karewa meadows" class="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]">
-          <div class="absolute inset-0 bg-gradient-to-t from-walnut-deep via-walnut-deep/70 to-walnut-deep/15"></div>
-          <div class="absolute inset-3 border border-secondary/30 pointer-events-none"></div>
+      <!-- Brand Wordmark -->
+      <a href="#top" onclick="filterCategory('all')" class="flex items-center gap-2.5 text-on-surface hover:opacity-80 transition-opacity">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M16 28V16" stroke="#1B1815" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M16 22C12.5 21.5 10 18.5 10 14.5C10 11 12.5 8 16 6C19.5 8 22 11 22 14.5C22 18.5 19.5 21.5 16 22Z" stroke="#1B1815" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M16 15V7.5M16 15C15 12 13.5 10 12.5 8.5M16 15C17 12 18.5 10 19.5 8.5" stroke="#8B2627" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="font-display text-2xl tracking-[0.22em] uppercase font-medium">Kongposh</span>
+      </a>
 
-          <div class="absolute inset-x-0 bottom-0 p-page-margin pb-gutter-xl flex flex-col items-start gap-gutter-md">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-[0.22em] text-on-walnut-deep border-b border-secondary pb-gutter-xs">
-              Autumn Harvest • Pampore &amp; Srinagar
-            </span>
-            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile text-on-primary text-balance leading-[1.12]">
-              From the Valley’s <span class="italic font-normal">High Meadows</span> to Your Home.
-            </h1>
-            <!-- COMPONENT: button-primary -->
-            <a href="#bestsellers" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-gutter-lg py-3 rounded-xs border border-secondary/40 font-label text-label-lg uppercase tracking-[0.16em] hover:bg-walnut-deep hover:border-secondary transition-all duration-state-change shadow-md">
-              <span data-design-text-token="label-lg">Explore the Harvest</span>
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <!-- Utility Links -->
+      <div class="flex items-center gap-5 sm:gap-6 text-[12px] tracking-[0.12em] uppercase">
+        <button id="btn-search" type="button" onclick="openSearchModal()" class="text-on-surface-variant hover:text-on-surface transition-colors">
+          Search
+        </button>
+        <button id="btn-account" type="button" onclick="openAccountModal()" class="text-on-surface-variant hover:text-on-surface transition-colors">
+          Account
+        </button>
+        <button id="btn-cart" type="button" onclick="openCartDrawer()" class="text-on-surface font-medium hover:text-primary transition-colors tabular-nums">
+          Bag (<span id="cart-count-value">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
 
-      <!-- 4. Curated Category Strip -->
-      <section class="py-gutter-xl border-b border-outline">
-        <div class="px-page-margin mb-gutter-md flex items-baseline justify-between">
-          <div>
-            <span class="font-label text-[10px] uppercase tracking-[0.2em] text-secondary font-semibold block mb-0.5">Heritage Guilds</span>
-            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
-              Curated Provenance
-            </h2>
-          </div>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">
-            4 Houses
+  <main id="top">
+
+    <!-- Editorial Split Hero -->
+    <section class="border-b border-outline">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-6 px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-28 flex flex-col justify-center items-start gap-6 order-2 lg:order-1">
+          <span class="text-[11px] tracking-[0.2em] uppercase text-on-surface-variant">
+            Pampore &amp; Srinagar &middot; Autumn Harvest
           </span>
-        </div>
-
-        <div class="flex gap-gutter-md overflow-x-auto no-scrollbar px-page-margin snap-x snap-mandatory">
-          <!-- Category 1: Pampore Saffron -->
-          <a href="#bestsellers" onclick="filterCategory('saffron')" data-category="saffron" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="category-card group snap-start shrink-0 w-44 bg-surface-container border border-outline rounded-xs overflow-hidden hover:border-secondary transition-all duration-state-change shadow-[0_2px_10px_rgba(31,27,24,0.03)]">
-            <div class="aspect-[3/4] w-full overflow-hidden border-b border-outline bg-walnut-deep/5">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Saffron_From_Pampore.jpg" alt="Pampore Saffron crocus blossoms" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            </div>
-            <div class="p-3">
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">Pampore Saffron</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">GI Tag #214</p>
-            </div>
-          </a>
-
-          <!-- Category 2: Kani & Pashmina -->
-          <a href="#bestsellers" onclick="filterCategory('pashmina')" data-category="pashmina" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="category-card group snap-start shrink-0 w-44 bg-surface-container border border-outline rounded-xs overflow-hidden hover:border-secondary transition-all duration-state-change shadow-[0_2px_10px_rgba(31,27,24,0.03)]">
-            <div class="aspect-[3/4] w-full overflow-hidden border-b border-outline bg-walnut-deep/5">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Handwoven-kashmir-pashmina.jpg" alt="Hand-woven Kashmiri Kani Pashmina shawl" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            </div>
-            <div class="p-3">
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">Kani &amp; Pashmina</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Hand-Spun Changthangi</p>
-            </div>
-          </a>
-
-          <!-- Category 3: Kashmiri Mamra & Walnuts -->
-          <a href="#bestsellers" onclick="filterCategory('dryfruits')" data-category="dryfruits" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="category-card group snap-start shrink-0 w-44 bg-surface-container border border-outline rounded-xs overflow-hidden hover:border-secondary transition-all duration-state-change shadow-[0_2px_10px_rgba(31,27,24,0.03)]">
-            <div class="aspect-[3/4] w-full overflow-hidden border-b border-outline bg-walnut-deep/5">
-              <img src="https://images.unsplash.com/photo-1605024344839-e6e41aea6b23?auto=format&fit=crop&w=900&q=85" alt="Kashmiri Mamra almonds and Kagzi walnuts" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            </div>
-            <div class="p-3">
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">Kashmiri Mamra &amp; Walnuts</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Rain-Fed Orchards</p>
-            </div>
-          </a>
-
-          <!-- Category 4: Walnut Woodwork -->
-          <a href="#bestsellers" onclick="filterCategory('woodwork')" data-category="woodwork" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="category-card group snap-start shrink-0 w-44 bg-surface-container border border-outline rounded-xs overflow-hidden hover:border-secondary transition-all duration-state-change shadow-[0_2px_10px_rgba(31,27,24,0.03)]">
-            <div class="aspect-[3/4] w-full overflow-hidden border-b border-outline bg-walnut-deep/5">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg" alt="Carved Kashmiri walnut wood craft" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            </div>
-            <div class="p-3">
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">Walnut Woodwork</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Srinagar Karkhana</p>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- 5. Bestsellers Showcase (Asymmetric Grid) -->
-      <section id="bestsellers" class="px-page-margin py-gutter-xl border-b border-outline flex flex-col gap-gutter-lg">
-        <div class="flex items-end justify-between border-b border-outline pb-gutter-sm">
-          <div>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-[0.2em] text-tertiary border-b border-secondary pb-0.5">
-              Seasonal Selection
-            </span>
-            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-gutter-sm">
-              Bestsellers
-            </h2>
-          </div>
-          <div class="flex items-center gap-gutter-sm">
-            <button id="clear-filter-btn" onclick="filterCategory('all')" type="button" class="hidden font-label text-label-sm uppercase tracking-wider text-primary border border-primary/40 px-2 py-0.5 rounded-xs hover:bg-primary-container transition-colors">
-              Show All
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] font-normal text-on-surface tracking-[-0.01em] max-w-lg">
+            Kashmiri Saffron, <span class="italic">Hand-Spun</span> Pashmina &amp; Craft.
+          </h1>
+          <p class="text-[15px] leading-relaxed text-on-surface-variant max-w-md">
+            Single-origin Mongra stigmas, Kanihama loom stoles, and seasoned walnut woodwork sourced directly from registered Kashmiri guilds.
+          </p>
+          <div class="pt-2 flex items-center gap-6">
+            <a href="#collection" class="bg-walnut-deep text-on-walnut-deep px-7 py-3.5 text-[12px] tracking-[0.16em] uppercase hover:bg-primary transition-colors">
+              Shop the Collection
+            </a>
+            <button type="button" onclick="openSupportModal('gi')" class="text-[12px] tracking-[0.12em] uppercase text-on-surface border-b border-on-surface/40 pb-0.5 hover:border-primary hover:text-primary transition-colors">
+              Verify GI Batch
             </button>
-            <span id="offerings-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
-              4 Offerings
-            </span>
           </div>
         </div>
 
-        <!-- Asymmetric Lead Card (Full Width) -->
-        <article data-product-id="saffron-mongra" data-category="saffron" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card group bg-surface border border-outline rounded-xs overflow-hidden flex flex-col shadow-[0_4px_18px_rgba(31,27,24,0.04)] hover:border-secondary/80 transition-colors">
-          <div onclick="openProductModal('saffron-mongra')" class="bg-surface-container p-3.5 border-b border-outline relative cursor-pointer">
-            <div class="overflow-hidden border border-outline/80 bg-walnut-deep/5">
-              <img src="https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=1080&q=85" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/f/f4/Kashmiri_saffron.jpg'" alt="Grade A1 Pampore Mongra Saffron threads" class="w-full aspect-square object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+        <div class="lg:col-span-6 order-1 lg:order-2 border-b lg:border-b-0 lg:border-l border-outline bg-surface-container">
+          <div class="aspect-[4/3] lg:aspect-auto lg:h-[620px] w-full overflow-hidden">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Bunch_of_blooming_saffron_flowers.jpg"
+              onerror="this.src='https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=1200&q=85'"
+              alt="Blooming Crocus sativus saffron flowers in Pampore, Kashmir"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four Houses Strip -->
+    <section class="border-b border-outline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-16">
+        <div class="flex items-baseline justify-between mb-8">
+          <h2 class="font-display text-2xl sm:text-3xl font-normal text-on-surface">Houses of Origin</h2>
+          <span class="text-[11px] tracking-[0.16em] uppercase text-on-surface-variant">Kashmir Valley</span>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <a href="#collection" onclick="filterCategory('saffron')" data-category="saffron" class="category-card group block border border-transparent hover:border-outline p-1 -m-1 transition-colors">
+            <div class="aspect-[4/5] bg-surface-container overflow-hidden mb-3">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Saffron_From_Pampore.jpg" alt="Pampore Saffron" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
             </div>
-            <!-- GI Certified Botanical Stamp -->
-            <div class="flex items-center justify-between mt-3">
-              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-2 py-0.5 border border-tertiary text-tertiary bg-surface rounded-xs font-label text-label-sm uppercase tracking-wider">
-                <span class="w-1.5 h-1.5 bg-tertiary rounded-xs" aria-hidden="true"></span>
-                <span data-design-text-token="label-sm">GI Certified • Batch #PK-24</span>
-              </span>
-              <span class="font-label text-[11px] uppercase tracking-widest text-secondary">View Dossier →</span>
+            <h3 class="font-display text-xl text-on-surface">Pampore Saffron</h3>
+            <p class="text-xs text-on-surface-variant mt-0.5">Karewa Highlands &middot; GI #214</p>
+          </a>
+
+          <a href="#collection" onclick="filterCategory('pashmina')" data-category="pashmina" class="category-card group block border border-transparent hover:border-outline p-1 -m-1 transition-colors">
+            <div class="aspect-[4/5] bg-surface-container overflow-hidden mb-3">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Handwoven-kashmir-pashmina.jpg" alt="Kani and Pashmina" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
             </div>
+            <h3 class="font-display text-xl text-on-surface">Kani &amp; Pashmina</h3>
+            <p class="text-xs text-on-surface-variant mt-0.5">Kanihama Looms &middot; GI #119</p>
+          </a>
+
+          <a href="#collection" onclick="filterCategory('dryfruits')" data-category="dryfruits" class="category-card group block border border-transparent hover:border-outline p-1 -m-1 transition-colors">
+            <div class="aspect-[4/5] bg-surface-container overflow-hidden mb-3">
+              <img src="https://images.unsplash.com/photo-1605024344839-e6e41aea6b23?auto=format&fit=crop&w=900&q=85" alt="Kashmiri Mamra Almonds" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            </div>
+            <h3 class="font-display text-xl text-on-surface">Orchard Harvest</h3>
+            <p class="text-xs text-on-surface-variant mt-0.5">Pulwama Rain-Fed</p>
+          </a>
+
+          <a href="#collection" onclick="filterCategory('woodwork')" data-category="woodwork" class="category-card group block border border-transparent hover:border-outline p-1 -m-1 transition-colors">
+            <div class="aspect-[4/5] bg-surface-container overflow-hidden mb-3">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg" alt="Walnut Woodwork" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            </div>
+            <h3 class="font-display text-xl text-on-surface">Walnut Woodwork</h3>
+            <p class="text-xs text-on-surface-variant mt-0.5">Srinagar Karkhana</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Balanced 4-Column Product Grid -->
+    <section id="collection" class="border-b border-outline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-outline pb-5 mb-10">
+          <div>
+            <span class="text-[11px] tracking-[0.18em] uppercase text-on-surface-variant block mb-1">Seasonal Offerings</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-normal text-on-surface">The Collection</h2>
           </div>
 
-          <div class="p-gutter-md flex flex-col gap-gutter-sm">
-            <div onclick="openProductModal('saffron-mongra')" class="cursor-pointer">
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface group-hover:text-primary transition-colors">
-                Grade A1 Pampore Mongra Saffron
+          <!-- Quiet Filter Tabs -->
+          <div class="flex items-center gap-5 text-[12px] tracking-[0.1em] uppercase">
+            <button type="button" onclick="filterCategory('all')" data-filter="all" class="filter-tab text-on-surface font-medium border-b border-on-surface pb-0.5">All</button>
+            <button type="button" onclick="filterCategory('saffron')" data-filter="saffron" class="filter-tab text-on-surface-variant hover:text-on-surface pb-0.5">Saffron</button>
+            <button type="button" onclick="filterCategory('pashmina')" data-filter="pashmina" class="filter-tab text-on-surface-variant hover:text-on-surface pb-0.5">Pashmina</button>
+            <button type="button" onclick="filterCategory('dryfruits')" data-filter="dryfruits" class="filter-tab text-on-surface-variant hover:text-on-surface pb-0.5">Orchard</button>
+            <button type="button" onclick="filterCategory('woodwork')" data-filter="woodwork" class="filter-tab text-on-surface-variant hover:text-on-surface pb-0.5">Woodwork</button>
+          </div>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+
+          <!-- Product 1: Mongra Saffron -->
+          <article data-product-id="saffron-mongra" data-category="saffron" class="product-card group flex flex-col">
+            <div onclick="openProductModal('saffron-mongra')" class="aspect-[4/5] bg-surface-container overflow-hidden cursor-pointer mb-4">
+              <img
+                src="https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=900&q=85"
+                onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/f/f4/Kashmiri_saffron.jpg'"
+                alt="Grade A1 Pampore Mongra Saffron"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex-1 flex flex-col">
+              <span class="text-[11px] tracking-[0.12em] uppercase text-on-surface-variant">Pampore &middot; Batch #PK-24</span>
+              <h3 onclick="openProductModal('saffron-mongra')" class="font-display text-2xl text-on-surface mt-1 cursor-pointer hover:text-primary transition-colors">
+                Pampore Mongra Saffron
               </h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs text-pretty">
-                Pure crimson stigmas, ISO 3632 crocin-verified, hand-harvested in Pampore.
+              <p class="text-[13px] text-on-surface-variant mt-1 leading-relaxed">
+                ISO 3632 crocin-verified pure crimson stigmas.
               </p>
-            </div>
 
-            <!-- Weight Variant Selector Pills (0-4px corners) -->
-            <div class="flex items-center gap-gutter-sm pt-gutter-xs" role="group" aria-label="Select weight for Mongra Saffron">
-              <button type="button" onclick="selectWeight(this, 'saffron-mongra', '1g', 760, 'saffron-price')" class="weight-pill px-2.5 py-1 border border-outline bg-surface text-on-surface-variant rounded-xs font-label text-label-sm hover:border-on-surface transition-colors duration-state-change">1g</button>
-              <button type="button" onclick="selectWeight(this, 'saffron-mongra', '2g', 1450, 'saffron-price')" class="weight-pill px-2.5 py-1 border border-on-surface bg-surface-container text-on-surface rounded-xs font-label text-label-sm font-semibold transition-colors duration-state-change">2g</button>
-              <button type="button" onclick="selectWeight(this, 'saffron-mongra', '5g', 3490, 'saffron-price')" class="weight-pill px-2.5 py-1 border border-outline bg-surface text-on-surface-variant rounded-xs font-label text-label-sm hover:border-on-surface transition-colors duration-state-change">5g</button>
-            </div>
-
-            <footer class="pt-gutter-sm mt-gutter-xs border-t border-outline flex items-center justify-between">
-              <span id="saffron-price" data-design-text-token="body-md" class="font-body text-body-md font-semibold text-on-surface tabular-nums">₹1,450</span>
-              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="addToCart(this, 'saffron-mongra')" class="inline-flex items-center justify-center bg-surface text-on-surface border border-outline px-gutter-md py-gutter-sm rounded-xs font-label text-label-lg hover:bg-walnut-deep hover:text-on-walnut-deep hover:border-walnut-deep transition-all duration-state-change cursor-pointer">
-                <span data-design-text-token="label-lg">+ Add</span>
-              </button>
-            </footer>
-          </div>
-        </article>
-
-        <!-- Asymmetric 2-Column Pair (Staggered heights / proportions) -->
-        <div id="pair-grid" class="grid grid-cols-2 gap-gutter-md items-start">
-          <!-- Card 2: Kani Pashmina Stole (taller portrait matting) -->
-          <article data-product-id="kani-pashmina" data-category="pashmina" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card group bg-surface border border-outline rounded-xs overflow-hidden flex flex-col shadow-[0_4px_16px_rgba(31,27,24,0.03)] hover:border-secondary/80 transition-colors">
-            <div onclick="openProductModal('kani-pashmina')" class="bg-surface-container p-2.5 border-b border-outline cursor-pointer">
-              <div class="overflow-hidden border border-outline/80 bg-walnut-deep/5">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/Embroidered-pashmina-shawl.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/6/6d/Handwoven-kashmir-pashmina.jpg'" alt="Hand-Spun Kani Pashmina Stole" class="w-full aspect-[4/5] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+              <!-- Minimal Variant Underline Selectors -->
+              <div class="flex items-center gap-4 mt-3 text-[12px]" role="group" aria-label="Select weight">
+                <button type="button" onclick="selectWeight(this, 'saffron-mongra', '1g', 760, 'saffron-price')" class="weight-pill text-on-surface-variant hover:text-on-surface pb-0.5 border-b border-transparent">1g</button>
+                <button type="button" onclick="selectWeight(this, 'saffron-mongra', '2g', 1450, 'saffron-price')" class="weight-pill text-on-surface font-medium pb-0.5 border-b border-on-surface">2g</button>
+                <button type="button" onclick="selectWeight(this, 'saffron-mongra', '5g', 3490, 'saffron-price')" class="weight-pill text-on-surface-variant hover:text-on-surface pb-0.5 border-b border-transparent">5g</button>
               </div>
-            </div>
-            <div class="p-3 flex flex-col gap-gutter-sm">
-              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="self-start inline-flex items-center px-1.5 py-0.5 border border-tertiary text-tertiary bg-surface rounded-xs font-label text-label-sm uppercase">
-                <span data-design-text-token="label-sm">GI Handloom</span>
-              </span>
-              <h3 onclick="openProductModal('kani-pashmina')" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-snug cursor-pointer group-hover:text-primary transition-colors">
-                Hand-Spun Kani Pashmina Stole
-              </h3>
-              <div class="flex items-center gap-gutter-xs" role="group" aria-label="Select size">
-                <span class="px-2 py-0.5 border border-on-surface bg-surface-container text-on-surface rounded-xs font-label text-label-sm">200×70 cm</span>
-              </div>
-              <footer class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-xs">
-                <span data-design-text-token="body-md" class="font-body text-body-md font-semibold text-on-surface tabular-nums">₹18,500</span>
-                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="addToCart(this, 'kani-pashmina')" class="inline-flex items-center justify-center bg-surface text-on-surface border border-outline px-gutter-md py-gutter-sm rounded-xs font-label text-label-lg hover:bg-walnut-deep hover:text-on-walnut-deep hover:border-walnut-deep transition-all duration-state-change cursor-pointer">
-                  <span data-design-text-token="label-lg">+ Add</span>
+
+              <div class="mt-4 pt-3 border-t border-outline flex items-center justify-between">
+                <span id="saffron-price" class="text-[14px] font-medium text-on-surface tabular-nums">₹1,450</span>
+                <button type="button" onclick="addToCart(this, 'saffron-mongra')" class="text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-walnut-deep text-on-surface hover:bg-walnut-deep hover:text-on-walnut-deep transition-colors">
+                  <span>Add to Bag</span>
                 </button>
-              </footer>
+              </div>
             </div>
           </article>
 
-          <!-- Card 3: Organic Kashmiri Mamra Almonds (offset slightly downward for editorial rhythm) -->
-          <article id="card-mamra" data-product-id="mamra-almonds" data-category="dryfruits" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card group bg-surface border border-outline rounded-xs overflow-hidden flex flex-col mt-gutter-lg shadow-[0_4px_16px_rgba(31,27,24,0.03)] hover:border-secondary/80 transition-colors">
-            <div onclick="openProductModal('mamra-almonds')" class="bg-surface-container p-2.5 border-b border-outline cursor-pointer">
-              <div class="overflow-hidden border border-outline/80 bg-walnut-deep/5">
-                <img src="https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=900&q=85" alt="Organic Kashmiri Mamra Almonds" class="w-full aspect-square object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+          <!-- Product 2: Kani Pashmina -->
+          <article data-product-id="kani-pashmina" data-category="pashmina" class="product-card group flex flex-col">
+            <div onclick="openProductModal('kani-pashmina')" class="aspect-[4/5] bg-surface-container overflow-hidden cursor-pointer mb-4">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/2/27/Embroidered-pashmina-shawl.jpg"
+                onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/6/6d/Handwoven-kashmir-pashmina.jpg'"
+                alt="Hand-Spun Kani Pashmina Stole"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex-1 flex flex-col">
+              <span class="text-[11px] tracking-[0.12em] uppercase text-on-surface-variant">Kanihama &middot; GI Handloom</span>
+              <h3 onclick="openProductModal('kani-pashmina')" class="font-display text-2xl text-on-surface mt-1 cursor-pointer hover:text-primary transition-colors">
+                Kani Pashmina Stole
+              </h3>
+              <p class="text-[13px] text-on-surface-variant mt-1 leading-relaxed">
+                Hand-spun Changthangi cashmere woven with wooden kanis.
+              </p>
+
+              <div class="flex items-center gap-4 mt-3 text-[12px]">
+                <span class="text-on-surface font-medium pb-0.5 border-b border-on-surface">200&times;70 cm</span>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-outline flex items-center justify-between">
+                <span class="text-[14px] font-medium text-on-surface tabular-nums">₹18,500</span>
+                <button type="button" onclick="addToCart(this, 'kani-pashmina')" class="text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-walnut-deep text-on-surface hover:bg-walnut-deep hover:text-on-walnut-deep transition-colors">
+                  <span>Add to Bag</span>
+                </button>
               </div>
             </div>
-            <div class="p-3 flex flex-col gap-gutter-sm">
-              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="self-start inline-flex items-center px-1.5 py-0.5 border border-tertiary text-tertiary bg-surface rounded-xs font-label text-label-sm uppercase">
-                <span data-design-text-token="label-sm">Single-Orchard</span>
-              </span>
-              <h3 onclick="openProductModal('mamra-almonds')" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-snug cursor-pointer group-hover:text-primary transition-colors">
+          </article>
+
+          <!-- Product 3: Mamra Almonds -->
+          <article data-product-id="mamra-almonds" data-category="dryfruits" class="product-card group flex flex-col">
+            <div onclick="openProductModal('mamra-almonds')" class="aspect-[4/5] bg-surface-container overflow-hidden cursor-pointer mb-4">
+              <img
+                src="https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=900&q=85"
+                alt="Kashmiri Mamra Almonds"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex-1 flex flex-col">
+              <span class="text-[11px] tracking-[0.12em] uppercase text-on-surface-variant">Pulwama &middot; Single-Orchard</span>
+              <h3 onclick="openProductModal('mamra-almonds')" class="font-display text-2xl text-on-surface mt-1 cursor-pointer hover:text-primary transition-colors">
                 Kashmiri Mamra Almonds
               </h3>
-              <div class="flex items-center gap-gutter-xs" role="group" aria-label="Select weight for Mamra Almonds">
-                <button type="button" onclick="selectWeight(this, 'mamra-almonds', '250g', 890, 'mamra-price')" class="weight-pill px-2 py-0.5 border border-on-surface bg-surface-container text-on-surface rounded-xs font-label text-label-sm font-semibold">250g</button>
-                <button type="button" onclick="selectWeight(this, 'mamra-almonds', '500g', 1680, 'mamra-price')" class="weight-pill px-2 py-0.5 border border-outline bg-surface text-on-surface-variant rounded-xs font-label text-label-sm">500g</button>
+              <p class="text-[13px] text-on-surface-variant mt-1 leading-relaxed">
+                Unbleached heirloom kernels from rain-fed orchards.
+              </p>
+
+              <div class="flex items-center gap-4 mt-3 text-[12px]" role="group" aria-label="Select weight">
+                <button type="button" onclick="selectWeight(this, 'mamra-almonds', '250g', 890, 'mamra-price')" class="weight-pill text-on-surface font-medium pb-0.5 border-b border-on-surface">250g</button>
+                <button type="button" onclick="selectWeight(this, 'mamra-almonds', '500g', 1680, 'mamra-price')" class="weight-pill text-on-surface-variant hover:text-on-surface pb-0.5 border-b border-transparent">500g</button>
               </div>
-              <footer class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-xs">
-                <span id="mamra-price" data-design-text-token="body-md" class="font-body text-body-md font-semibold text-on-surface tabular-nums">₹890</span>
-                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="addToCart(this, 'mamra-almonds')" class="inline-flex items-center justify-center bg-surface text-on-surface border border-outline px-gutter-md py-gutter-sm rounded-xs font-label text-label-lg hover:bg-walnut-deep hover:text-on-walnut-deep hover:border-walnut-deep transition-all duration-state-change cursor-pointer">
-                  <span data-design-text-token="label-lg">+ Add</span>
+
+              <div class="mt-4 pt-3 border-t border-outline flex items-center justify-between">
+                <span id="mamra-price" class="text-[14px] font-medium text-on-surface tabular-nums">₹890</span>
+                <button type="button" onclick="addToCart(this, 'mamra-almonds')" class="text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-walnut-deep text-on-surface hover:bg-walnut-deep hover:text-on-walnut-deep transition-colors">
+                  <span>Add to Bag</span>
                 </button>
-              </footer>
+              </div>
             </div>
           </article>
-        </div>
 
-        <!-- Card 4: Horizontal Split Card for Walnut Woodwork -->
-        <article data-product-id="walnut-tray" data-category="woodwork" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card group bg-surface border border-outline rounded-xs overflow-hidden grid grid-cols-12 shadow-[0_4px_18px_rgba(31,27,24,0.04)] hover:border-secondary/80 transition-colors">
-          <div onclick="openProductModal('walnut-tray')" class="col-span-5 bg-surface-container p-2.5 border-r border-outline flex items-center cursor-pointer">
-            <div class="w-full overflow-hidden border border-outline/80 bg-walnut-deep/5">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg" alt="Chinar-Carved Kashmiri Walnut Wood Tray" class="w-full aspect-square object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+          <!-- Product 4: Walnut Wood Tray -->
+          <article data-product-id="walnut-tray" data-category="woodwork" class="product-card group flex flex-col">
+            <div onclick="openProductModal('walnut-tray')" class="aspect-[4/5] bg-surface-container overflow-hidden cursor-pointer mb-4">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg"
+                alt="Chinar-Carved Walnut Tray"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
             </div>
-          </div>
-          <div class="col-span-7 p-3 flex flex-col justify-between gap-gutter-sm">
-            <div onclick="openProductModal('walnut-tray')" class="cursor-pointer">
-              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-1.5 py-0.5 border border-tertiary text-tertiary bg-surface rounded-xs font-label text-label-sm uppercase mb-gutter-xs">
-                <span data-design-text-token="label-sm">GI Walnut Craft</span>
-              </span>
-              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-snug group-hover:text-primary transition-colors">
+            <div class="flex-1 flex flex-col">
+              <span class="text-[11px] tracking-[0.12em] uppercase text-on-surface-variant">Srinagar &middot; Walnut Craft</span>
+              <h3 onclick="openProductModal('walnut-tray')" class="font-display text-2xl text-on-surface mt-1 cursor-pointer hover:text-primary transition-colors">
                 Chinar-Carved Walnut Tray
               </h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">
-                Seasoned Kashmir walnut, hand-chiseled in Srinagar.
+              <p class="text-[13px] text-on-surface-variant mt-1 leading-relaxed">
+                Seasoned Juglans regia heartwood, hand-chiseled.
               </p>
+
+              <div class="flex items-center gap-4 mt-3 text-[12px]">
+                <span class="text-on-surface font-medium pb-0.5 border-b border-on-surface">14&times;10 in</span>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-outline flex items-center justify-between">
+                <span class="text-[14px] font-medium text-on-surface tabular-nums">₹4,200</span>
+                <button type="button" onclick="addToCart(this, 'walnut-tray')" class="text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-walnut-deep text-on-surface hover:bg-walnut-deep hover:text-on-walnut-deep transition-colors">
+                  <span>Add to Bag</span>
+                </button>
+              </div>
             </div>
-            <footer class="pt-gutter-sm border-t border-outline flex items-center justify-between">
-              <span data-design-text-token="body-md" class="font-body text-body-md font-semibold text-on-surface tabular-nums">₹4,200</span>
-              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="addToCart(this, 'walnut-tray')" class="inline-flex items-center justify-center bg-surface text-on-surface border border-outline px-gutter-md py-gutter-sm rounded-xs font-label text-label-lg hover:bg-walnut-deep hover:text-on-walnut-deep hover:border-walnut-deep transition-all duration-state-change cursor-pointer">
-                <span data-design-text-token="label-lg">+ Add</span>
-              </button>
-            </footer>
-          </div>
-        </article>
-      </section>
+          </article>
 
-      <!-- 5B. Editorial Atelier Provenance Statement -->
-      <section class="px-page-margin py-gutter-xl border-b border-outline bg-surface text-center flex flex-col items-center gap-gutter-sm">
-        <span class="font-label text-[10px] uppercase tracking-[0.24em] text-secondary font-semibold">The Kongposh Standard</span>
-        <blockquote class="font-display italic text-[22px] leading-[1.35] text-on-surface max-w-[340px]">
-          “Every harvest is numbered, sealed at source in Pampore &amp; Srinagar, and dispatched directly from artisan guilds.”
-        </blockquote>
-        <div class="w-10 h-[1px] bg-secondary/60 mt-1"></div>
-      </section>
+        </div>
+      </div>
+    </section>
 
-      <!-- 6. Trust & Provenance Band -->
-      <section class="bg-surface-container border-b border-outline px-page-margin py-gutter-xl">
-        <div class="grid grid-cols-3 divide-x divide-secondary/40 text-center">
-          <!-- Emblem 1 -->
-          <div class="px-gutter-sm flex flex-col items-center gap-gutter-sm">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M14 3L17 9.5L24 10.5L19 15.5L20.2 22.5L14 19.2L7.8 22.5L9 15.5L4 10.5L11 9.5L14 3Z" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"></path>
-              <circle cx="14" cy="14" r="2.5" stroke="#B8860B" stroke-width="1.1"></circle>
-            </svg>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-snug text-pretty">
-              Direct from Pampore &amp; Srinagar Artisans
-            </p>
-          </div>
-
-          <!-- Emblem 2 -->
-          <div class="px-gutter-sm flex flex-col items-center gap-gutter-sm">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M10 4H18M11.5 4V10.5L6.5 20.5C5.8 21.8 6.8 23.5 8.3 23.5H19.7C21.2 23.5 22.2 21.8 21.5 20.5L16.5 10.5V4" stroke="#B8860B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
-              <path d="M8.5 17.5H19.5" stroke="#B8860B" stroke-width="1.1"></path>
-            </svg>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-snug text-pretty">
-              Lab-Tested Grade A1 Mongra
-            </p>
-          </div>
-
-          <!-- Emblem 3 -->
-          <div class="px-gutter-sm flex flex-col items-center gap-gutter-sm">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M14 3.5L22.5 7V13.5C22.5 18.8 18.8 22.8 14 24.5C9.2 22.8 5.5 18.8 5.5 13.5V7L14 3.5Z" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"></path>
-              <path d="M10.5 14L13 16.5L18 11.5" stroke="#B8860B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-snug text-pretty">
-              Verified COD &amp; Tamper-Proof Packaging
-            </p>
+    <!-- Quiet Atelier Provenance Section -->
+    <section class="bg-surface-container border-b border-outline">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-5 aspect-[4/3] lg:aspect-[5/4] overflow-hidden border-b lg:border-b-0 lg:border-r border-outline">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/1/10/Kashmiri_pashmina_weaver_in_Srinagar.jpg"
+            alt="Master Kashmiri Pashmina artisan weaving in Srinagar"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="lg:col-span-7 px-5 sm:px-8 lg:px-16 py-12 lg:py-16 space-y-6">
+          <span class="text-[11px] tracking-[0.2em] uppercase text-on-surface-variant block">Direct Guild Provenance</span>
+          <h2 class="font-display text-3xl sm:text-4xl leading-snug text-on-surface max-w-xl">
+            Every harvest is numbered, sealed at source, and dispatched without middlemen.
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-outline">
+            <div>
+              <h3 class="text-[12px] uppercase tracking-[0.14em] font-semibold text-on-surface">GI Certified</h3>
+              <p class="text-[13px] text-on-surface-variant mt-1">Traceable to Pampore and Kanihama craft registries.</p>
+            </div>
+            <div>
+              <h3 class="text-[12px] uppercase tracking-[0.14em] font-semibold text-on-surface">ISO 3632 Tested</h3>
+              <p class="text-[13px] text-on-surface-variant mt-1">Lab-verified crocin coloring strength over 260.</p>
+            </div>
+            <div>
+              <h3 class="text-[12px] uppercase tracking-[0.14em] font-semibold text-on-surface">Insured Dispatch</h3>
+              <p class="text-[13px] text-on-surface-variant mt-1">Complimentary pan-India courier with Cash on Delivery.</p>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-    </main>
+  </main>
 
-    <!-- 7. Deep Walnut Footer -->
-    <footer class="bg-walnut-deep text-on-walnut-deep px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
-      <div class="flex items-center justify-between border-b border-on-walnut-deep/20 pb-gutter-md">
+  <!-- Minimalist Deep Walnut Footer -->
+  <footer class="bg-walnut-deep text-on-walnut-deep">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-10 pb-10 border-b border-on-walnut-deep/15">
         <div>
-          <p class="font-display text-headline-md tracking-widest uppercase text-on-walnut-deep">KONGPOSH</p>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-walnut-deep/75 mt-gutter-xs">
-            Srinagar • Pampore • New Delhi
+          <p class="font-display text-2xl tracking-[0.22em] uppercase">Kongposh</p>
+          <p class="text-[13px] text-on-walnut-deep/70 mt-2">
+            Srinagar &middot; Pampore &middot; New Delhi
           </p>
         </div>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest border border-secondary px-2 py-1 rounded-xs text-on-walnut-deep">
-          GI Registered
-        </span>
-      </div>
 
-      <nav aria-label="Footer support" class="grid grid-cols-2 gap-y-3 gap-x-gutter-md">
-        <a href="#track-order" onclick="openSupportModal('track'); return false;" data-design-text-token="body-sm" class="font-body text-body-sm text-on-walnut-deep hover:underline underline-offset-4">
-          Track Order
-        </a>
-        <a href="#gi-guide" onclick="openSupportModal('gi'); return false;" data-design-text-token="body-sm" class="font-body text-body-sm text-on-walnut-deep hover:underline underline-offset-4">
-          GI Authenticity Guide
-        </a>
-        <a href="#shipping" onclick="openSupportModal('shipping'); return false;" data-design-text-token="body-sm" class="font-body text-body-sm text-on-walnut-deep hover:underline underline-offset-4">
-          Shipping &amp; Returns
-        </a>
-        <a href="#gst-invoice" onclick="openSupportModal('gst'); return false;" data-design-text-token="body-sm" class="font-body text-body-sm text-on-walnut-deep hover:underline underline-offset-4">
-          GST Invoice Support
-        </a>
-      </nav>
+        <nav aria-label="Patron support" class="flex flex-col gap-2.5 text-[13px]">
+          <span class="text-[11px] tracking-[0.16em] uppercase text-on-walnut-deep/50 mb-1">Patron Care</span>
+          <a href="#track-order" onclick="openSupportModal('track'); return false;" class="text-on-walnut-deep/85 hover:text-white transition-colors">Track Order</a>
+          <a href="#gi-guide" onclick="openSupportModal('gi'); return false;" class="text-on-walnut-deep/85 hover:text-white transition-colors">GI Authenticity Registry</a>
+          <a href="#shipping" onclick="openSupportModal('shipping'); return false;" class="text-on-walnut-deep/85 hover:text-white transition-colors">Shipping &amp; Returns</a>
+          <a href="#gst-invoice" onclick="openSupportModal('gst'); return false;" class="text-on-walnut-deep/85 hover:text-white transition-colors">GST Invoice Support</a>
+        </nav>
 
-      <div class="pt-gutter-md border-t border-on-walnut-deep/20 flex items-center justify-between">
-        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-walnut-deep/70">
-          © 2026 Kongposh Heritage Craft
-        </p>
-        <div class="flex items-center gap-3">
-          <a href="/admin" class="font-label text-label-sm text-secondary hover:underline">Atelier Admin</a>
-          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-walnut-deep/70">
-            INR (₹) • India
-          </p>
+        <div class="flex flex-col gap-2.5 text-[13px]">
+          <span class="text-[11px] tracking-[0.16em] uppercase text-on-walnut-deep/50 mb-1">Atelier</span>
+          <a href="/admin" class="text-on-walnut-deep/85 hover:text-white transition-colors">Atelier Admin Portal</a>
+          <span class="text-on-walnut-deep/65">Currency: INR (₹) &middot; India</span>
         </div>
       </div>
-    </footer>
 
-  </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-on-walnut-deep/55">
+        <p>&copy; 2026 Kongposh Heritage Craft. All rights reserved.</p>
+        <p>Hand-harvested &amp; woven in Kashmir.</p>
+      </div>
+    </div>
+  </footer>
 
   <!-- ===================================================================== -->
-  <!-- INTERACTIVE DRAWERS & MODALS (Matching Kongposh Design System)        -->
+  <!-- DRAWERS & MODALS                                                      -->
   <!-- ===================================================================== -->
 
-  <!-- 1. Search Store Modal -->
-  <div id="search-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-start justify-center p-4 pt-12">
-    <div class="w-full max-w-md bg-surface border border-outline rounded-xs shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
-      <div class="px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container">
-        <span class="font-label text-label-sm uppercase tracking-widest text-on-surface font-semibold">Search Collection</span>
-        <button type="button" onclick="closeAllModals()" aria-label="Close search" class="w-7 h-7 flex items-center justify-center text-on-surface hover:text-primary">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+  <!-- 1. Search Modal -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex items-start justify-center p-4 pt-16">
+    <div class="w-full max-w-lg bg-surface border border-outline shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div class="px-5 py-3.5 border-b border-outline flex items-center justify-between bg-surface-container">
+        <span class="text-[11px] uppercase tracking-[0.18em] text-on-surface font-medium">Search Catalog</span>
+        <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
       </div>
-      <div class="p-gutter-md border-b border-outline">
-        <div class="relative flex items-center">
-          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3">search</span>
-          <input id="search-input" type="text" oninput="renderSearchResults(this.value)" placeholder="Search saffron, pashmina, almonds, walnut..." class="w-full pl-9 pr-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-on-surface">
-        </div>
+      <div class="p-4 border-b border-outline">
+        <input id="search-input" type="text" oninput="renderSearchResults(this.value)" placeholder="Search saffron, pashmina, almonds, walnut..." class="w-full px-3.5 py-2.5 bg-surface-container border border-outline text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-on-surface" />
       </div>
-      <div id="search-results" class="flex-1 overflow-y-auto divide-y divide-outline p-gutter-md"></div>
+      <div id="search-results" class="flex-1 overflow-y-auto divide-y divide-outline px-5 py-2"></div>
     </div>
   </div>
 
-  <!-- 2. Shopping Bag Drawer -->
-  <div id="cart-drawer" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-md bg-surface border-t sm:border border-outline rounded-t-xs sm:rounded-xs shadow-2xl flex flex-col max-h-[88vh]">
-      <div class="px-gutter-md py-3.5 border-b border-outline flex items-center justify-between bg-surface-container">
+  <!-- 2. Slide-Over Shopping Bag Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex justify-end">
+    <div class="w-full max-w-md bg-surface border-l border-outline shadow-2xl flex flex-col h-full">
+      <div class="px-6 py-4 border-b border-outline flex items-center justify-between bg-surface-container">
         <div>
-          <span class="font-display text-title-lg font-semibold text-on-surface">Your Shopping Bag</span>
-          <p id="cart-drawer-subtitle" class="font-body text-body-sm text-on-surface-variant">Complimentary Insured Shipping</p>
+          <span class="font-display text-2xl text-on-surface">Shopping Bag</span>
+          <p class="text-xs text-on-surface-variant">Complimentary Insured Shipping</p>
         </div>
-        <button type="button" onclick="closeAllModals()" aria-label="Close bag" class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
       </div>
 
-      <div id="cart-items-container" class="flex-1 overflow-y-auto divide-y divide-outline px-gutter-md py-gutter-sm"></div>
+      <div id="cart-items-container" class="flex-1 overflow-y-auto divide-y divide-outline px-6 py-2"></div>
 
-      <div id="cart-footer" class="p-gutter-md border-t border-outline bg-surface-container flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between font-body text-body-sm text-on-surface-variant">
+      <div id="cart-footer" class="p-6 border-t border-outline bg-surface-container flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs text-on-surface-variant">
           <span>Insured Dispatch (India)</span>
-          <span class="text-tertiary font-semibold uppercase tracking-wider">Complimentary</span>
+          <span class="uppercase tracking-wider text-tertiary font-medium">Complimentary</span>
         </div>
-        <div class="flex items-center justify-between pt-gutter-xs border-t border-outline/60">
-          <span class="font-title text-title-lg text-on-surface">Subtotal</span>
-          <span id="cart-subtotal" class="font-title text-title-lg font-semibold text-on-surface tabular-nums">₹0</span>
+        <div class="flex items-center justify-between pt-2 border-t border-outline">
+          <span class="font-display text-xl text-on-surface">Subtotal</span>
+          <span id="cart-subtotal" class="font-display text-2xl font-medium text-on-surface tabular-nums">₹0</span>
         </div>
-        <button id="btn-checkout" type="button" onclick="openCheckoutModal()" class="w-full bg-primary text-on-primary py-3 rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-primary/90 transition-colors cursor-pointer">
+        <button id="btn-checkout" type="button" onclick="openCheckoutModal()" class="w-full bg-walnut-deep text-on-walnut-deep py-3.5 text-[12px] uppercase tracking-[0.16em] hover:bg-primary transition-colors cursor-pointer">
           Proceed to Checkout
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 3. Product Heritage Detail Modal -->
-  <div id="product-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div id="product-modal-content" class="w-full max-w-md bg-surface border-t sm:border border-outline rounded-t-xs sm:rounded-xs shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto"></div>
+  <!-- 3. Product Detail Modal -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="product-modal-content" class="w-full max-w-2xl bg-surface border border-outline shadow-2xl overflow-hidden flex flex-col max-h-[90vh] overflow-y-auto"></div>
   </div>
 
-  <!-- 4. Checkout & COD Order Modal -->
-  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-md bg-surface border-t sm:border border-outline rounded-t-xs sm:rounded-xs shadow-2xl flex flex-col max-h-[92vh]">
-      <div class="px-gutter-md py-3.5 border-b border-outline flex items-center justify-between bg-surface-container">
+  <!-- 4. Checkout Modal -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-surface border border-outline shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 border-b border-outline flex items-center justify-between bg-surface-container">
         <div>
-          <span class="font-display text-title-lg font-semibold text-on-surface">Insured Checkout</span>
-          <p class="font-body text-body-sm text-on-surface-variant">Cash on Delivery &amp; Direct Dispatch</p>
+          <span class="font-display text-2xl text-on-surface">Checkout</span>
+          <p class="text-xs text-on-surface-variant">Cash on Delivery &amp; Direct Dispatch</p>
         </div>
-        <button type="button" onclick="closeAllModals()" aria-label="Close checkout" class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
       </div>
 
-      <div id="checkout-body" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-md">
+      <div id="checkout-body" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
         <div id="checkout-success" class="hidden"></div>
-        <form id="checkout-form" onsubmit="submitOrder(event)" class="flex flex-col gap-gutter-md">
-          <div class="bg-surface-container border border-outline p-3 rounded-xs flex items-center justify-between">
-            <span class="font-body text-body-sm text-on-surface-variant">Order Total (<span id="checkout-item-count">0</span> items)</span>
-            <span id="checkout-total" class="font-title text-title-lg font-semibold text-on-surface tabular-nums">₹0</span>
+        <form id="checkout-form" onsubmit="submitOrder(event)" class="flex flex-col gap-4">
+          <div class="bg-surface-container border border-outline px-4 py-3 flex items-center justify-between">
+            <span class="text-xs text-on-surface-variant">Order Total (<span id="checkout-item-count">0</span> items)</span>
+            <span id="checkout-total" class="font-display text-xl font-medium text-on-surface tabular-nums">₹0</span>
           </div>
 
-          <div class="flex flex-col gap-gutter-xs">
-            <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Full Name *</label>
-            <input id="co-name" type="text" required placeholder="e.g. Aarav Kaul" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface">
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">Full Name *</label>
+            <input id="co-name" type="text" required placeholder="e.g. Aarav Kaul" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface" />
           </div>
 
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Mobile (+91) *</label>
-              <input id="co-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">Mobile (+91) *</label>
+              <input id="co-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface" />
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">PIN Code *</label>
-              <input id="co-pin" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="110001" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface">
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Street Address &amp; Landmark *</label>
-            <textarea id="co-address" rows="2" required placeholder="House/Flat No., Street, Locality" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface resize-none"></textarea>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">City *</label>
-              <input id="co-city" type="text" required placeholder="New Delhi" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface">
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">GSTIN (Optional)</label>
-              <input id="co-gstin" type="text" placeholder="For Tax Invoice" class="w-full px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-md text-on-surface focus:outline-none focus:border-on-surface">
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">PIN Code *</label>
+              <input id="co-pin" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="110001" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface" />
             </div>
           </div>
 
-          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
-            <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Payment Method</span>
-            <label class="flex items-center justify-between p-3 border border-on-surface bg-surface-container rounded-xs cursor-pointer">
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">Street Address *</label>
+            <textarea id="co-address" rows="2" required placeholder="House/Flat No., Street, Locality" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">City *</label>
+              <input id="co-city" type="text" required placeholder="New Delhi" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface" />
+            </div>
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-1">GSTIN (Optional)</label>
+              <input id="co-gstin" type="text" placeholder="For Tax Invoice" class="w-full px-3 py-2 bg-surface-container border border-outline text-sm focus:outline-none focus:border-on-surface" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-1">
+            <span class="text-[11px] uppercase tracking-wider text-on-surface-variant">Payment Method</span>
+            <label class="flex items-center justify-between p-3 border border-on-surface bg-surface-container cursor-pointer text-sm">
               <div class="flex items-center gap-2">
-                <input type="radio" name="paymentMethod" value="Cash on Delivery (COD)" checked class="accent-primary">
-                <span class="font-body text-body-md font-medium text-on-surface">Cash on Delivery (COD)</span>
+                <input type="radio" name="paymentMethod" value="Cash on Delivery (COD)" checked class="accent-primary" />
+                <span>Cash on Delivery (COD)</span>
               </div>
-              <span class="font-label text-label-sm text-tertiary uppercase">Verified</span>
+              <span class="text-[11px] uppercase text-tertiary">No Fee</span>
             </label>
-            <label class="flex items-center justify-between p-3 border border-outline bg-surface rounded-xs cursor-pointer">
+            <label class="flex items-center justify-between p-3 border border-outline bg-surface cursor-pointer text-sm">
               <div class="flex items-center gap-2">
-                <input type="radio" name="paymentMethod" value="UPI / QR on Dispatch" class="accent-primary">
-                <span class="font-body text-body-md text-on-surface">UPI / QR on Delivery</span>
+                <input type="radio" name="paymentMethod" value="UPI / QR on Dispatch" class="accent-primary" />
+                <span>UPI / QR on Delivery</span>
               </div>
-              <span class="font-label text-label-sm text-on-surface-variant uppercase">0% Fee</span>
+              <span class="text-[11px] uppercase text-on-surface-variant">Instant</span>
             </label>
           </div>
 
-          <button type="submit" class="w-full bg-primary text-on-primary py-3 rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-primary/90 transition-colors cursor-pointer mt-gutter-xs">
-            Confirm Heritage Order
+          <button type="submit" class="w-full bg-walnut-deep text-on-walnut-deep py-3.5 text-[12px] uppercase tracking-[0.16em] hover:bg-primary transition-colors cursor-pointer mt-1">
+            Confirm Order
           </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 5. Account & Order History Modal -->
-  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-md bg-surface border-t sm:border border-outline rounded-t-xs sm:rounded-xs shadow-2xl flex flex-col max-h-[88vh]">
-      <div class="px-gutter-md py-3.5 border-b border-outline flex items-center justify-between bg-surface-container">
-        <span class="font-display text-title-lg font-semibold text-on-surface">Kongposh Patron Account</span>
-        <button type="button" onclick="closeAllModals()" aria-label="Close account" class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+  <!-- 5. Account Modal -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface border border-outline shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-6 py-4 border-b border-outline flex items-center justify-between bg-surface-container">
+        <span class="font-display text-2xl text-on-surface">Patron Account</span>
+        <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
       </div>
-      <div id="account-body" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-md"></div>
+      <div id="account-body" class="flex-1 overflow-y-auto p-6 flex flex-col gap-5"></div>
     </div>
   </div>
 
-  <!-- 6. Support & Heritage Guide Modal (Track Order, GI Guide, Shipping, GST) -->
-  <div id="support-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-md bg-surface border-t sm:border border-outline rounded-t-xs sm:rounded-xs shadow-2xl flex flex-col max-h-[88vh]">
-      <div class="px-gutter-md py-3.5 border-b border-outline flex items-center justify-between bg-surface-container">
-        <span id="support-modal-title" class="font-display text-title-lg font-semibold text-on-surface">Support</span>
-        <button type="button" onclick="closeAllModals()" aria-label="Close support" class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+  <!-- 6. Support Modal -->
+  <div id="support-modal" class="fixed inset-0 z-50 hidden bg-walnut-deep/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface border border-outline shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-6 py-4 border-b border-outline flex items-center justify-between bg-surface-container">
+        <span id="support-modal-title" class="font-display text-2xl text-on-surface">Support</span>
+        <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
       </div>
-      <div id="support-modal-body" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-md"></div>
+      <div id="support-modal-body" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4"></div>
     </div>
   </div>
 
-  <!-- Subtle Editorial Toast Notification -->
-  <div id="toast-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] hidden bg-walnut-deep text-on-walnut-deep px-4 py-2.5 rounded-xs border border-secondary/60 shadow-lg font-label text-label-sm tracking-wide flex items-center gap-2">
-    <span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-[60] hidden bg-walnut-deep text-on-walnut-deep px-5 py-3 border border-outline/20 shadow-lg text-xs tracking-[0.1em] uppercase">
     <span id="toast-text">Added to bag</span>
   </div>
 
   <script>
-    // =========================================================================
-    // KONGPOSH COMPLETE FRONTEND STATE & STOREFRONT ENGINE
-    // =========================================================================
-
     const CATALOG = {
       'saffron-mongra': {
         id: 'saffron-mongra',
         category: 'saffron',
         categoryLabel: 'Pampore Saffron',
-        badge: 'GI Certified • Batch #PK-24',
-        title: 'Grade A1 Pampore Mongra Saffron',
-        subtitle: 'Pure crimson stigmas, ISO 3632 crocin-verified, hand-harvested in Pampore.',
-        origin: 'Pampore Karewa Highlands, Kashmir (GI Tag #214)',
-        description: 'Harvested at dawn during the brief October bloom in Pampore. Only the deep crimson top stigmas (Mongra) are separated, lab-verified for high crocin (>260 coloring strength), picrocrocin, and safranal aroma.',
-        image: 'https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=1080&q=85',
+        badge: 'GI Tag #214 • Batch #PK-24',
+        title: 'Pampore Mongra Saffron',
+        subtitle: 'ISO 3632 crocin-verified pure crimson stigmas.',
+        origin: 'Pampore Karewa Highlands, Kashmir',
+        description: 'Harvested at dawn during the brief October bloom in Pampore. Only the deep crimson top stigmas (Mongra) are separated, lab-verified for high crocin (>260 coloring strength) and safranal aroma.',
+        image: 'https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=900&q=85',
         variants: [
           { label: '1g', price: 760 },
           { label: '2g', price: 1450 },
@@ -680,11 +571,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         id: 'kani-pashmina',
         category: 'pashmina',
         categoryLabel: 'Kani & Pashmina',
-        badge: 'GI Handloom',
-        title: 'Hand-Spun Kani Pashmina Stole',
-        subtitle: 'Hand-spun Changthangi cashmere woven with wooden Kani bobbins in Srinagar.',
+        badge: 'GI Handloom #119',
+        title: 'Kani Pashmina Stole',
+        subtitle: 'Hand-spun Changthangi cashmere woven with wooden kanis.',
         origin: 'Kanihama & Srinagar Karkhanas, Kashmir',
-        description: 'Crafted from 14-micron Ladakhi Changthangi underfleece, spun by hand on a traditional yinder wheel and woven thread-by-thread using miniature wooden spools (kanis) over 4 months.',
+        description: 'Crafted from 14-micron Ladakhi Changthangi underfleece, spun by hand on a traditional yinder wheel and woven thread-by-thread using miniature wooden spools over four months.',
         image: 'https://upload.wikimedia.org/wikipedia/commons/2/27/Embroidered-pashmina-shawl.jpg',
         variants: [{ label: '200×70 cm', price: 18500 }],
         selectedVariant: '200×70 cm',
@@ -693,12 +584,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       'mamra-almonds': {
         id: 'mamra-almonds',
         category: 'dryfruits',
-        categoryLabel: 'Kashmiri Mamra & Walnuts',
+        categoryLabel: 'Orchard Harvest',
         badge: 'Single-Orchard',
         title: 'Kashmiri Mamra Almonds',
-        subtitle: 'Unbleached, oil-rich heirloom kernels from rain-fed Pulwama orchards.',
+        subtitle: 'Unbleached heirloom kernels from rain-fed orchards.',
         origin: 'Pulwama & Shopian Orchards, Kashmir',
-        description: 'Naturally sweet, nutrient-dense Mamra kernels containing up to 45% natural almond oil. Sun-dried without bleaching or chemical polishing.',
+        description: 'Naturally sweet, oil-rich Mamra kernels containing up to 45% natural almond oil. Sun-dried without bleaching or chemical polishing.',
         image: 'https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=900&q=85',
         variants: [
           { label: '250g', price: 890 },
@@ -713,9 +604,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         categoryLabel: 'Walnut Woodwork',
         badge: 'GI Walnut Craft',
         title: 'Chinar-Carved Walnut Tray',
-        subtitle: 'Seasoned Kashmir walnut, hand-chiseled in Srinagar.',
+        subtitle: 'Seasoned Juglans regia heartwood, hand-chiseled.',
         origin: 'Srinagar Heritage Guild, Kashmir',
-        description: 'Carved from naturally seasoned Juglans regia walnut heartwood featuring traditional deep-relief Chinar leaf motifs, finished with natural beeswax.',
+        description: 'Carved from naturally seasoned Kashmir walnut heartwood featuring deep-relief Chinar leaf motifs, finished with natural beeswax.',
         image: 'https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg',
         variants: [{ label: '14×10 in', price: 4200 }],
         selectedVariant: '14×10 in',
@@ -732,7 +623,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let cart = [];
     let orders = [];
     let userProfile = null;
-    let activeCategory = 'all';
     const IS_HTTP = typeof window !== 'undefined' && window.location.protocol.startsWith('http');
 
     function formatINR(num) {
@@ -747,20 +637,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }));
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
         userProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || 'null');
-      } catch (e) {
+      } catch {
         cart = [];
         orders = [];
         userProfile = null;
       }
       updateCartBadge();
 
-      // Sync live catalog & user session from Node.js backend if served over HTTP
       if (IS_HTTP) {
         try {
-          const [prodRes, meRes] = await Promise.all([
-            fetch('/api/products'),
-            fetch('/api/auth/me')
-          ]);
+          const [prodRes, meRes] = await Promise.all([fetch('/api/products'), fetch('/api/auth/me')]);
           if (prodRes.ok) {
             const pData = await prodRes.json();
             if (Array.isArray(pData.products)) {
@@ -783,9 +669,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               }
             }
           }
-        } catch (err) {
-          console.warn('Running in offline mode:', err);
-        }
+        } catch {}
       }
     }
 
@@ -798,8 +682,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
       const countEl = document.getElementById('cart-count-value');
       if (countEl) countEl.textContent = String(totalQty);
-      const btn = document.getElementById('btn-cart');
-      if (btn) btn.setAttribute('aria-label', `Shopping bag with ${totalQty} items`);
     }
 
     function showToast(msg) {
@@ -809,30 +691,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       textEl.textContent = msg;
       banner.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 2200);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2200);
     }
 
     function selectWeight(btn, productId, variantLabel, priceNum, priceElId) {
       const group = btn.parentElement;
-      const pills = group.querySelectorAll('.weight-pill');
-      pills.forEach(function (pill) {
-        pill.classList.remove('border-on-surface', 'bg-surface-container', 'text-on-surface', 'font-semibold');
-        pill.classList.add('border-outline', 'bg-surface', 'text-on-surface-variant');
+      group.querySelectorAll('.weight-pill').forEach(pill => {
+        pill.classList.remove('text-on-surface', 'font-medium', 'border-on-surface');
+        pill.classList.add('text-on-surface-variant', 'border-transparent');
       });
-      btn.classList.remove('border-outline', 'bg-surface', 'text-on-surface-variant');
-      btn.classList.add('border-on-surface', 'bg-surface-container', 'text-on-surface', 'font-semibold');
+      btn.classList.remove('text-on-surface-variant', 'border-transparent');
+      btn.classList.add('text-on-surface', 'font-medium', 'border-on-surface');
 
       if (CATALOG[productId]) {
         CATALOG[productId].selectedVariant = variantLabel;
         CATALOG[productId].selectedPrice = priceNum;
       }
-
       const priceEl = document.getElementById(priceElId);
-      if (priceEl) {
-        priceEl.textContent = formatINR(priceNum);
-      }
+      if (priceEl) priceEl.textContent = formatINR(priceNum);
     }
 
     function addToCart(btn, productId, customVariant, customPrice) {
@@ -843,82 +719,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const price = customPrice || product.selectedPrice;
 
       const existing = cart.find(i => i.productId === productId && i.variant === variant);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          productId,
-          title: product.title,
-          variant,
-          price,
-          image: product.image,
-          qty: 1
-        });
-      }
+      if (existing) existing.qty += 1;
+      else cart.push({ productId, title: product.title, variant, price, image: product.image, qty: 1 });
 
       saveCart();
       showToast(`Added ${product.title} (${variant})`);
 
       if (btn) {
-        const labelSpan = btn.querySelector('span');
-        if (labelSpan) {
-          const original = labelSpan.textContent;
-          labelSpan.textContent = 'Added';
-          setTimeout(function () {
-            labelSpan.textContent = original;
-          }, 900);
+        const span = btn.querySelector('span');
+        if (span) {
+          const orig = span.textContent;
+          span.textContent = 'Added';
+          setTimeout(() => { span.textContent = orig; }, 900);
         }
       }
     }
 
     function filterCategory(category) {
-      activeCategory = category;
-      const cards = document.querySelectorAll('.product-card');
-      const catCards = document.querySelectorAll('.category-card');
-      const clearBtn = document.getElementById('clear-filter-btn');
-      const countLabel = document.getElementById('offerings-count');
-      const pairGrid = document.getElementById('pair-grid');
-      const mamraCard = document.getElementById('card-mamra');
-
-      catCards.forEach(c => {
-        if (c.dataset.category === category) {
-          c.classList.add('border-primary');
-          c.classList.remove('border-outline');
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        if (tab.dataset.filter === category) {
+          tab.classList.add('text-on-surface', 'font-medium', 'border-b', 'border-on-surface');
+          tab.classList.remove('text-on-surface-variant');
         } else {
-          c.classList.remove('border-primary');
-          c.classList.add('border-outline');
+          tab.classList.remove('text-on-surface', 'font-medium', 'border-b', 'border-on-surface');
+          tab.classList.add('text-on-surface-variant');
         }
       });
 
-      let visibleCount = 0;
-      cards.forEach(card => {
-        if (category === 'all' || card.dataset.category === category) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
+      document.querySelectorAll('.product-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) card.classList.remove('hidden');
+        else card.classList.add('hidden');
       });
-
-      if (pairGrid && mamraCard) {
-        if (category === 'all') {
-          pairGrid.classList.add('grid-cols-2');
-          pairGrid.classList.remove('grid-cols-1');
-          mamraCard.classList.add('mt-gutter-lg');
-        } else {
-          pairGrid.classList.remove('grid-cols-2');
-          pairGrid.classList.add('grid-cols-1');
-          mamraCard.classList.remove('mt-gutter-lg');
-        }
-      }
-
-      if (clearBtn) {
-        if (category === 'all') clearBtn.classList.add('hidden');
-        else clearBtn.classList.remove('hidden');
-      }
-      if (countLabel) {
-        countLabel.textContent = `${visibleCount} ${visibleCount === 1 ? 'Offering' : 'Offerings'}`;
-      }
     }
 
     function closeAllModals() {
@@ -928,7 +759,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
 
-    // --- 1. SEARCH MODAL ---
     function openSearchModal() {
       closeAllModals();
       document.getElementById('search-modal').classList.remove('hidden');
@@ -942,34 +772,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const container = document.getElementById('search-results');
       const q = (query || '').trim().toLowerCase();
       const items = Object.values(CATALOG).filter(p =>
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.subtitle.toLowerCase().includes(q) ||
-        p.categoryLabel.toLowerCase().includes(q) ||
-        p.origin.toLowerCase().includes(q)
+        !q || p.title.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q) || p.categoryLabel.toLowerCase().includes(q) || p.origin.toLowerCase().includes(q)
       );
 
       if (items.length === 0) {
-        container.innerHTML = `<p class="py-8 text-center font-body text-body-sm text-on-surface-variant">No heritage offerings found for "${query}".</p>`;
+        container.innerHTML = `<p class="py-8 text-center text-sm text-on-surface-variant">No products matching "${query}".</p>`;
         return;
       }
 
       container.innerHTML = items.map(p => `
-        <div class="py-3 flex items-center gap-3">
-          <img src="${p.image}" alt="${p.title}" onclick="openProductModal('${p.id}')" class="w-14 h-14 object-cover rounded-xs border border-outline cursor-pointer flex-shrink-0">
+        <div class="py-3.5 flex items-center gap-4">
+          <img src="${p.image}" alt="${p.title}" onclick="openProductModal('${p.id}')" class="w-14 h-16 object-cover bg-surface-container cursor-pointer flex-shrink-0" />
           <div class="flex-1 min-w-0 cursor-pointer" onclick="openProductModal('${p.id}')">
-            <span class="font-label text-label-sm uppercase text-tertiary">${p.badge}</span>
-            <h4 class="font-title text-body-md font-semibold text-on-surface truncate">${p.title}</h4>
-            <span class="font-body text-body-sm text-on-surface-variant tabular-nums">${formatINR(p.selectedPrice)} • ${p.selectedVariant}</span>
+            <h4 class="font-display text-lg text-on-surface truncate">${p.title}</h4>
+            <span class="text-xs text-on-surface-variant tabular-nums">${formatINR(p.selectedPrice)} &middot; ${p.selectedVariant}</span>
           </div>
-          <button type="button" onclick="addToCart(this, '${p.id}')" class="px-3 py-1.5 border border-outline bg-surface hover:border-on-surface rounded-xs font-label text-label-sm font-semibold">
-            <span>+ Add</span>
+          <button type="button" onclick="addToCart(this, '${p.id}')" class="text-[11px] uppercase tracking-wider px-3 py-1.5 border border-walnut-deep hover:bg-walnut-deep hover:text-on-walnut-deep transition-colors">
+            <span>Add</span>
           </button>
         </div>
       `).join('');
     }
 
-    // --- 2. PRODUCT DETAIL MODAL ---
     function openProductModal(productId) {
       const p = CATALOG[productId];
       if (!p) return;
@@ -977,48 +801,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       const modal = document.getElementById('product-modal');
       const content = document.getElementById('product-modal-content');
-
       content.innerHTML = `
-        <div class="sticky top-0 z-10 px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container">
-          <span class="font-label text-label-sm uppercase tracking-widest text-tertiary">${p.badge}</span>
-          <button type="button" onclick="closeAllModals()" class="w-7 h-7 flex items-center justify-center text-on-surface hover:text-primary">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-        <div class="bg-surface-container border-b border-outline p-gutter-md">
-          <img src="${p.image}" alt="${p.title}" class="w-full aspect-square object-cover rounded-xs">
-        </div>
-        <div class="p-gutter-md flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">${p.origin}</span>
-          <h3 class="font-display text-headline-md text-on-surface">${p.title}</h3>
-          <p class="font-body text-body-md text-on-surface-variant">${p.description}</p>
-          <div class="pt-gutter-xs">
-            <span class="font-label text-label-sm uppercase text-on-surface-variant block mb-1.5">Select Edition / Weight</span>
-            <div class="flex items-center gap-2">
-              ${p.variants.map(v => `
-                <button type="button" onclick="selectWeight(this, '${p.id}', '${v.label}', ${v.price}, 'modal-prod-price')"
-                  class="weight-pill px-3 py-1.5 border rounded-xs font-label text-label-sm ${v.label === p.selectedVariant ? 'border-on-surface bg-surface-container text-on-surface font-semibold' : 'border-outline bg-surface text-on-surface-variant'}">
-                  ${v.label}
-                </button>
-              `).join('')}
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2">
+          <div class="bg-surface-container aspect-square sm:aspect-auto">
+            <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover" />
           </div>
-          <div class="pt-gutter-md mt-gutter-xs border-t border-outline flex items-center justify-between">
+          <div class="p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div>
-              <span class="font-label text-label-sm text-on-surface-variant block">Price (Incl. GST)</span>
-              <span id="modal-prod-price" class="font-display text-headline-md font-semibold text-on-surface tabular-nums">${formatINR(p.selectedPrice)}</span>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] uppercase tracking-[0.16em] text-on-surface-variant">${p.badge}</span>
+                <button type="button" onclick="closeAllModals()" class="text-xs uppercase tracking-wider text-on-surface-variant hover:text-on-surface">Close</button>
+              </div>
+              <h3 class="font-display text-3xl text-on-surface">${p.title}</h3>
+              <p class="text-xs text-on-surface-variant mt-1">${p.origin}</p>
+              <p class="text-sm text-on-surface-variant leading-relaxed mt-4">${p.description}</p>
+              <div class="mt-5">
+                <span class="text-[11px] uppercase tracking-wider text-on-surface-variant block mb-2">Edition / Weight</span>
+                <div class="flex items-center gap-4 text-xs">
+                  ${p.variants.map(v => `
+                    <button type="button" onclick="selectWeight(this, '${p.id}', '${v.label}', ${v.price}, 'modal-prod-price')"
+                      class="weight-pill pb-0.5 border-b ${v.label === p.selectedVariant ? 'text-on-surface font-medium border-on-surface' : 'text-on-surface-variant border-transparent hover:text-on-surface'}">
+                      ${v.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
             </div>
-            <button type="button" onclick="addToCart(this, '${p.id}'); setTimeout(openCartDrawer, 250);" class="bg-primary text-on-primary px-5 py-2.5 rounded-xs font-label text-label-lg uppercase tracking-wider hover:bg-primary/90">
-              <span>Add to Bag</span>
-            </button>
+            <div class="pt-4 border-t border-outline flex items-center justify-between">
+              <span id="modal-prod-price" class="font-display text-2xl font-medium text-on-surface tabular-nums">${formatINR(p.selectedPrice)}</span>
+              <button type="button" onclick="addToCart(this, '${p.id}'); setTimeout(openCartDrawer, 200);" class="bg-walnut-deep text-on-walnut-deep px-6 py-3 text-[11px] uppercase tracking-[0.16em] hover:bg-primary transition-colors">
+                <span>Add to Bag</span>
+              </button>
+            </div>
           </div>
         </div>
       `;
-
       modal.classList.remove('hidden');
     }
 
-    // --- 3. SHOPPING BAG DRAWER ---
     function openCartDrawer() {
       closeAllModals();
       renderCartDrawer();
@@ -1032,10 +852,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (cart.length === 0) {
         container.innerHTML = `
-          <div class="py-12 text-center flex flex-col items-center gap-2">
-            <span class="material-symbols-outlined text-[40px] text-on-surface-variant/60">shopping_bag</span>
-            <p class="font-display text-title-lg text-on-surface">Your Shopping Bag is Empty</p>
-            <p class="font-body text-body-sm text-on-surface-variant max-w-[260px]">Explore Pampore Saffron, Hand-Spun Pashmina, and Walnut Crafts from our seasonal harvest.</p>
+          <div class="py-16 text-center space-y-2">
+            <p class="font-display text-2xl text-on-surface">Your Bag is Empty</p>
+            <p class="text-xs text-on-surface-variant max-w-[240px] mx-auto">Add saffron, Pashmina, almonds, or walnut craft from the collection.</p>
           </div>
         `;
         footer.classList.add('hidden');
@@ -1048,21 +867,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       container.innerHTML = cart.map((item, idx) => {
         subtotal += item.price * item.qty;
         return `
-          <div class="py-3 flex items-center gap-3">
-            <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-cover rounded-xs border border-outline flex-shrink-0">
+          <div class="py-4 flex items-center gap-4">
+            <img src="${item.image}" alt="${item.title}" class="w-16 h-20 object-cover bg-surface-container flex-shrink-0" />
             <div class="flex-1 min-w-0">
-              <h4 class="font-title text-body-md font-semibold text-on-surface truncate">${item.title}</h4>
-              <span class="font-label text-label-sm text-on-surface-variant block">${item.variant} • ${formatINR(item.price)}</span>
-              <div class="flex items-center gap-2 mt-2">
-                <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 border border-outline rounded-xs flex items-center justify-center font-bold text-on-surface hover:border-on-surface">-</button>
-                <span class="font-label text-label-sm tabular-nums w-5 text-center">${item.qty}</span>
-                <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 border border-outline rounded-xs flex items-center justify-center font-bold text-on-surface hover:border-on-surface">+</button>
-                <button type="button" onclick="removeCartItem(${idx})" class="ml-auto font-label text-label-sm text-primary hover:underline">Remove</button>
+              <h4 class="font-display text-lg text-on-surface truncate">${item.title}</h4>
+              <span class="text-xs text-on-surface-variant block">${item.variant} &middot; ${formatINR(item.price)}</span>
+              <div class="flex items-center gap-3 mt-2 text-xs">
+                <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 border border-outline flex items-center justify-center hover:border-on-surface">-</button>
+                <span class="tabular-nums w-4 text-center">${item.qty}</span>
+                <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 border border-outline flex items-center justify-center hover:border-on-surface">+</button>
+                <button type="button" onclick="removeCartItem(${idx})" class="ml-auto text-on-surface-variant hover:text-primary underline">Remove</button>
               </div>
             </div>
-            <div class="font-body text-body-md font-semibold text-on-surface tabular-nums">
-              ${formatINR(item.price * item.qty)}
-            </div>
+            <span class="text-sm font-medium text-on-surface tabular-nums">${formatINR(item.price * item.qty)}</span>
           </div>
         `;
       }).join('');
@@ -1084,7 +901,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       renderCartDrawer();
     }
 
-    // --- 4. CHECKOUT & ORDER CONFIRMATION ---
     function openCheckoutModal() {
       if (cart.length === 0) return;
       closeAllModals();
@@ -1099,7 +915,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const qty = cart.reduce((s, i) => s + i.qty, 0);
-
       document.getElementById('checkout-item-count').textContent = String(qty);
       document.getElementById('checkout-total').textContent = formatINR(total);
 
@@ -1128,11 +943,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const submitBtn = e.target.querySelector('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Confirming Order...';
+        submitBtn.textContent = 'Processing...';
       }
 
       let createdOrder = null;
-
       if (IS_HTTP) {
         try {
           const res = await fetch('/api/orders', {
@@ -1141,11 +955,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             body: JSON.stringify({
               customer: { name, phone, address, city, pin, gstin },
               paymentMethod,
-              items: cart.map(i => ({
-                productId: i.productId,
-                variant: i.variant,
-                qty: i.qty
-              }))
+              items: cart.map(i => ({ productId: i.productId, variant: i.variant, qty: i.qty }))
             })
           });
           const data = await res.json();
@@ -1153,14 +963,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             alert(data.error || 'Could not place order.');
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Confirm Heritage Order';
+              submitBtn.textContent = 'Confirm Order';
             }
             return;
           }
           createdOrder = data.order;
-        } catch (err) {
-          console.warn('Server order failed, falling back:', err);
-        }
+        } catch {}
       }
 
       if (!createdOrder) {
@@ -1179,64 +987,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       orders.unshift(createdOrder);
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
 
-      // Save patron profile automatically
       if (!userProfile || !userProfile.id) {
         userProfile = { name, phone, address, city, pin };
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
       }
 
-      // Clear cart
       cart = [];
       saveCart();
 
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Heritage Order';
+        submitBtn.textContent = 'Confirm Order';
       }
 
-      // Show confirmation view without destroying checkout-form
       const formEl = document.getElementById('checkout-form');
       const successEl = document.getElementById('checkout-success');
       if (formEl) formEl.classList.add('hidden');
       if (successEl) {
         successEl.classList.remove('hidden');
         successEl.innerHTML = `
-        <div class="py-4 text-center flex flex-col items-center gap-3">
-          <div class="w-12 h-12 rounded-xs bg-tertiary text-on-tertiary flex items-center justify-center">
-            <span class="material-symbols-outlined text-[28px]">verified</span>
-          </div>
-          <h3 class="font-display text-headline-md text-on-surface">Order Confirmed</h3>
-          <p class="font-body text-body-sm text-on-surface-variant">
-            Thank you, <strong>${name}</strong>. Your heritage parcel is scheduled for insured dispatch.
-          </p>
-          <div class="w-full bg-surface-container border border-outline p-3.5 rounded-xs text-left flex flex-col gap-1.5 font-body text-body-sm">
-            <div class="flex justify-between">
-              <span class="text-on-surface-variant">Order ID</span>
-              <strong class="text-on-surface tabular-nums">${createdOrder.orderId}</strong>
+          <div class="py-4 text-center flex flex-col items-center gap-3">
+            <span class="text-[11px] uppercase tracking-[0.18em] text-tertiary font-medium">Confirmed</span>
+            <h3 class="font-display text-3xl text-on-surface">Thank You, ${name}</h3>
+            <p class="text-xs text-on-surface-variant">Your parcel is scheduled for insured dispatch.</p>
+            <div class="w-full bg-surface-container border border-outline p-4 text-left space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-on-surface-variant">Order ID</span><strong class="tabular-nums">${createdOrder.orderId}</strong></div>
+              <div class="flex justify-between"><span class="text-on-surface-variant">Payment</span><span>${createdOrder.paymentMethod}</span></div>
+              <div class="flex justify-between"><span class="text-on-surface-variant">Total</span><strong class="tabular-nums">${formatINR(createdOrder.total)}</strong></div>
             </div>
-            <div class="flex justify-between">
-              <span class="text-on-surface-variant">Payment Mode</span>
-              <span class="text-on-surface">${createdOrder.paymentMethod}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-on-surface-variant">Total Payable</span>
-              <strong class="text-primary tabular-nums">${formatINR(createdOrder.total)}</strong>
+            <div class="w-full flex gap-3 pt-2">
+              <button type="button" onclick="openSupportModal('track', '${createdOrder.orderId}')" class="flex-1 py-2.5 border border-walnut-deep text-xs uppercase tracking-wider">Track Order</button>
+              <button type="button" onclick="closeAllModals()" class="flex-1 py-2.5 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Done</button>
             </div>
           </div>
-          <div class="w-full flex gap-2 pt-2">
-            <button type="button" onclick="openSupportModal('track', '${createdOrder.orderId}')" class="flex-1 py-2.5 border border-on-surface bg-surface-container text-on-surface rounded-xs font-label text-label-sm uppercase tracking-wider font-semibold">
-              Track Order
-            </button>
-            <button type="button" onclick="closeAllModals()" class="flex-1 py-2.5 bg-primary text-on-primary rounded-xs font-label text-label-sm uppercase tracking-wider font-semibold">
-              Continue Shopping
-            </button>
-          </div>
-        </div>
-      `;
+        `;
       }
     }
 
-    // --- 5. PATRON ACCOUNT MODAL ---
     async function openAccountModal() {
       closeAllModals();
       const body = document.getElementById('account-body');
@@ -1255,50 +1042,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       const profileHtml = userProfile ? `
-        <div class="p-3.5 bg-surface-container border border-outline rounded-xs flex items-start justify-between gap-2">
+        <div class="p-4 bg-surface-container border border-outline flex items-start justify-between gap-2">
           <div>
-            <span class="font-label text-label-sm uppercase text-tertiary">${userProfile.role === 'ADMIN' ? 'Atelier Admin' : 'Registered Patron'}</span>
-            <h4 class="font-title text-title-lg text-on-surface">${userProfile.name}</h4>
-            <p class="font-body text-body-sm text-on-surface-variant">${userProfile.phone || userProfile.email || ''}</p>
-            ${userProfile.address ? `<p class="font-body text-body-sm text-on-surface-variant">${userProfile.address}, ${userProfile.city} - ${userProfile.pin}</p>` : ''}
-            ${userProfile.role === 'ADMIN' ? `<a href="/admin" class="inline-block mt-2 font-label text-label-sm text-secondary font-semibold underline">Open Atelier Admin Dashboard →</a>` : ''}
+            <span class="text-[11px] uppercase tracking-wider text-tertiary">${userProfile.role === 'ADMIN' ? 'Atelier Admin' : 'Patron'}</span>
+            <h4 class="font-display text-2xl text-on-surface">${userProfile.name}</h4>
+            <p class="text-xs text-on-surface-variant">${userProfile.phone || userProfile.email || ''}</p>
+            ${userProfile.role === 'ADMIN' ? `<a href="/admin" class="inline-block mt-2 text-xs text-primary underline">Open Atelier Admin &rarr;</a>` : ''}
           </div>
-          <button type="button" onclick="logoutPatron()" class="font-label text-label-sm text-primary hover:underline flex-shrink-0">Sign Out</button>
+          <button type="button" onclick="logoutPatron()" class="text-xs text-primary hover:underline">Sign Out</button>
         </div>
       ` : `
-        <div class="p-3.5 bg-surface-container border border-outline rounded-xs flex flex-col gap-3">
-          <div class="flex border-b border-outline pb-2 gap-4">
-            <button type="button" id="tab-acc-login" onclick="switchAuthTab('login')" class="font-label text-label-sm uppercase font-semibold text-primary border-b-2 border-primary pb-1">Sign In</button>
-            <button type="button" id="tab-acc-reg" onclick="switchAuthTab('register')" class="font-label text-label-sm uppercase font-semibold text-on-surface-variant pb-1">Create Account</button>
+        <div class="p-4 bg-surface-container border border-outline flex flex-col gap-3">
+          <div class="flex border-b border-outline pb-2 gap-5 text-xs uppercase tracking-wider">
+            <button type="button" id="tab-acc-login" onclick="switchAuthTab('login')" class="font-medium text-on-surface border-b border-on-surface pb-1">Sign In</button>
+            <button type="button" id="tab-acc-reg" onclick="switchAuthTab('register')" class="text-on-surface-variant pb-1">Create Account</button>
           </div>
           <div id="acc-auth-err" class="hidden p-2 bg-red-100 text-red-900 text-xs border border-red-300"></div>
           <form id="form-acc-login" onsubmit="loginPatron(event)" class="flex flex-col gap-2.5">
-            <input id="login-id" type="text" required placeholder="Email or Mobile (+91...)" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <input id="login-pw" type="password" required placeholder="Password" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <button type="submit" class="py-2.5 bg-primary text-on-primary rounded-xs font-label text-label-sm uppercase tracking-wider font-semibold">Sign In</button>
+            <input id="login-id" type="text" required placeholder="Email or Mobile (+91...)" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <input id="login-pw" type="password" required placeholder="Password" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <button type="submit" class="py-2.5 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-widest">Sign In</button>
           </form>
           <form id="form-acc-reg" onsubmit="registerPatron(event)" class="hidden flex-col gap-2.5">
-            <input id="reg-name" type="text" required placeholder="Full Name" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <input id="reg-phone" type="tel" required placeholder="Mobile (+91...)" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <input id="reg-email" type="email" placeholder="Email (optional)" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <input id="reg-pw" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="px-3 py-2 bg-surface border border-outline rounded-xs font-body text-body-sm">
-            <button type="submit" class="py-2.5 bg-primary text-on-primary rounded-xs font-label text-label-sm uppercase tracking-wider font-semibold">Create Patron Account</button>
+            <input id="reg-name" type="text" required placeholder="Full Name" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <input id="reg-phone" type="tel" required placeholder="Mobile (+91...)" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <input id="reg-email" type="email" placeholder="Email (optional)" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <input id="reg-pw" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="px-3 py-2 bg-surface border border-outline text-sm" />
+            <button type="submit" class="py-2.5 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-widest">Create Account</button>
           </form>
         </div>
       `;
 
       const ordersHtml = orders.length === 0 ? `
-        <p class="py-6 text-center font-body text-body-sm text-on-surface-variant border border-dashed border-outline rounded-xs">No orders placed yet.</p>
+        <p class="py-6 text-center text-xs text-on-surface-variant border border-dashed border-outline">No orders placed yet.</p>
       ` : orders.map(o => `
-        <div class="p-3 border border-outline bg-surface rounded-xs flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <span class="font-label text-label-sm font-semibold text-on-surface tabular-nums">${o.orderId}</span>
-            <span class="font-label text-label-sm text-tertiary">${o.date}</span>
+        <div class="p-3.5 border border-outline bg-surface flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs">
+            <strong class="tabular-nums">${o.orderId}</strong>
+            <span class="text-on-surface-variant">${o.date}</span>
           </div>
-          <p class="font-body text-body-sm text-on-surface-variant">${o.items.map(i => `${i.qty}× ${i.title} (${i.variant})`).join(', ')}</p>
-          <div class="flex justify-between items-center pt-1 border-t border-outline/60">
-            <span class="font-body text-body-sm font-semibold tabular-nums">${formatINR(o.total)}</span>
-            <button type="button" onclick="openSupportModal('track', '${o.orderId}')" class="font-label text-label-sm text-primary hover:underline">Track &amp; GST Invoice →</button>
+          <p class="text-xs text-on-surface-variant">${o.items.map(i => `${i.qty}× ${i.title} (${i.variant})`).join(', ')}</p>
+          <div class="flex justify-between items-center pt-1.5 border-t border-outline/60 text-xs">
+            <span class="font-medium tabular-nums">${formatINR(o.total)}</span>
+            <button type="button" onclick="openSupportModal('track', '${o.orderId}')" class="text-primary hover:underline">Track &rarr;</button>
           </div>
         </div>
       `).join('');
@@ -1306,8 +1092,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       body.innerHTML = `
         ${profileHtml}
         <div>
-          <h4 class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant mb-2">Order History (${orders.length})</h4>
-          <div class="flex flex-col gap-2">${ordersHtml}</div>
+          <h4 class="text-[11px] uppercase tracking-[0.16em] text-on-surface-variant mb-2">Order History (${orders.length})</h4>
+          <div class="flex flex-col gap-2.5">${ordersHtml}</div>
         </div>
       `;
 
@@ -1323,14 +1109,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         loginF.classList.remove('hidden');
         regF.classList.add('hidden');
         regF.classList.remove('flex');
-        tLogin.classList.add('text-primary', 'border-b-2', 'border-primary');
-        tReg.classList.remove('text-primary', 'border-b-2', 'border-primary');
+        tLogin.classList.add('font-medium', 'text-on-surface', 'border-b', 'border-on-surface');
+        tReg.classList.remove('font-medium', 'text-on-surface', 'border-b', 'border-on-surface');
       } else {
         loginF.classList.add('hidden');
         regF.classList.remove('hidden');
         regF.classList.add('flex');
-        tReg.classList.add('text-primary', 'border-b-2', 'border-primary');
-        tLogin.classList.remove('text-primary', 'border-b-2', 'border-primary');
+        tReg.classList.add('font-medium', 'text-on-surface', 'border-b', 'border-on-surface');
+        tLogin.classList.remove('font-medium', 'text-on-surface', 'border-b', 'border-on-surface');
       }
     }
 
@@ -1362,7 +1148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       userProfile = data.user;
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
       openAccountModal();
-      showToast(`Welcome back, ${userProfile.name}`);
+      showToast(`Signed in as ${userProfile.name}`);
     }
 
     async function registerPatron(e) {
@@ -1395,26 +1181,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       userProfile = data.user;
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
       openAccountModal();
-      showToast(`Account created for ${userProfile.name}`);
+      showToast(`Account created`);
     }
 
     async function logoutPatron() {
-      if (IS_HTTP) {
-        await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-      }
+      if (IS_HTTP) await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
       userProfile = null;
       localStorage.removeItem(STORAGE_KEYS.USER);
       openAccountModal();
     }
 
-    // --- 6. SUPPORT & HERITAGE MODALS ---
     async function openSupportModal(type, orderIdParam) {
       closeAllModals();
       const titleEl = document.getElementById('support-modal-title');
       const bodyEl = document.getElementById('support-modal-body');
 
       if (type === 'track') {
-        titleEl.textContent = 'Track Your Harvest Parcel';
+        titleEl.textContent = 'Track Order';
         const targetId = (orderIdParam || (orders[0] ? orders[0].orderId : '')).trim();
         let foundOrder = orders.find(o => o.orderId.toUpperCase() === targetId.toUpperCase());
 
@@ -1430,89 +1213,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const timelineHtml = foundOrder && Array.isArray(foundOrder.timeline)
           ? foundOrder.timeline.map(step => `
-              <div class="flex items-center gap-2 ${step.completed ? 'text-tertiary font-semibold' : 'text-on-surface-variant/60'}">
-                <span class="material-symbols-outlined text-[18px]">${step.completed ? 'check_circle' : 'radio_button_unchecked'}</span>
+              <div class="flex items-center justify-between text-xs py-1 ${step.completed ? 'text-on-surface font-medium' : 'text-on-surface-variant/50'}">
                 <span>${step.label}</span>
+                <span>${step.completed ? 'Done' : 'Pending'}</span>
               </div>
             `).join('')
-          : `
-              <div class="flex items-center gap-2 text-tertiary font-semibold">
-                <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                <span>Order Confirmed (${foundOrder ? foundOrder.date : ''})</span>
-              </div>
-              <div class="flex items-center gap-2 text-on-surface font-medium">
-                <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
-                <span>Pampore / Srinagar GI Batch Inspection</span>
-              </div>
-              <div class="flex items-center gap-2 text-on-surface-variant">
-                <span class="material-symbols-outlined text-[18px]">local_shipping</span>
-                <span>Insured Air Courier Dispatch</span>
-              </div>
-            `;
+          : `<p class="text-xs text-on-surface-variant">Order confirmed (${foundOrder ? foundOrder.date : ''}).</p>`;
 
         bodyEl.innerHTML = `
           <div class="flex gap-2">
-            <input id="track-input" type="text" value="${targetId}" placeholder="Enter Order ID (e.g. KPG-2026-1234)" class="flex-1 px-3 py-2 bg-surface-container border border-outline rounded-xs font-body text-body-sm">
-            <button type="button" onclick="openSupportModal('track', document.getElementById('track-input').value.trim())" class="px-4 py-2 bg-primary text-on-primary rounded-xs font-label text-label-sm uppercase font-semibold">Track</button>
+            <input id="track-input" type="text" value="${targetId}" placeholder="Order ID (e.g. KPG-2026-1234)" class="flex-1 px-3 py-2 bg-surface-container border border-outline text-sm" />
+            <button type="button" onclick="openSupportModal('track', document.getElementById('track-input').value.trim())" class="px-4 py-2 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Track</button>
           </div>
           ${foundOrder ? `
-            <div class="p-3.5 bg-surface-container border border-outline rounded-xs flex flex-col gap-3">
-              <div class="flex justify-between border-b border-outline pb-2">
-                <strong class="font-title text-body-md text-on-surface">${foundOrder.orderId}</strong>
-                <span class="font-label text-label-sm text-tertiary uppercase">${foundOrder.status}</span>
+            <div class="p-4 bg-surface-container border border-outline space-y-3">
+              <div class="flex justify-between border-b border-outline pb-2 text-xs">
+                <strong>${foundOrder.orderId}</strong>
+                <span class="uppercase text-tertiary">${foundOrder.status}</span>
               </div>
-              <div class="space-y-2 font-body text-body-sm">
-                ${timelineHtml}
-              </div>
-              <div class="pt-2 border-t border-outline/60 text-xs text-on-surface-variant flex justify-between">
-                <span>Destination: ${foundOrder.customer.city} (${foundOrder.customer.pin})</span>
+              <div class="divide-y divide-outline/50">${timelineHtml}</div>
+              <div class="pt-2 border-t border-outline text-xs flex justify-between text-on-surface-variant">
+                <span>${foundOrder.customer.city} (${foundOrder.customer.pin})</span>
                 <strong class="text-on-surface">${formatINR(foundOrder.total)}</strong>
               </div>
             </div>
           ` : `
-            <p class="font-body text-body-sm text-on-surface-variant py-4 text-center">
-              ${targetId ? `No order found with ID "${targetId}".` : 'Place an order or enter your Kongposh Order ID above to view live dispatch status.'}
+            <p class="text-xs text-on-surface-variant py-4 text-center">
+              ${targetId ? `No order found with ID "${targetId}".` : 'Enter your Kongposh Order ID above to check dispatch status.'}
             </p>
           `}
         `;
       } else if (type === 'gi') {
-        titleEl.textContent = 'GI Authenticity Guide';
+        titleEl.textContent = 'GI Authenticity Registry';
         bodyEl.innerHTML = `
-          <p class="font-body text-body-md text-on-surface-variant">Every Kongposh offering carries a Geographical Indication (GI) provenance certificate direct from Kashmir's registered artisan guilds.</p>
-          <div class="p-3 bg-surface-container border border-outline rounded-xs flex flex-col gap-2">
-            <span class="font-label text-label-sm uppercase text-tertiary">Verify Batch Code</span>
+          <p class="text-sm text-on-surface-variant leading-relaxed">Verify the Geographical Indication (GI) harvest batch stamped on your Kongposh seal.</p>
+          <div class="p-4 bg-surface-container border border-outline space-y-3">
             <div class="flex gap-2">
-              <input id="batch-input" type="text" value="PK-24" class="flex-1 px-3 py-1.5 bg-surface border border-outline rounded-xs font-body text-body-sm uppercase">
-              <button type="button" onclick="verifyBatchCode()" class="px-3 py-1.5 bg-walnut-deep text-on-walnut-deep rounded-xs font-label text-label-sm uppercase">Verify</button>
+              <input id="batch-input" type="text" value="PK-24" class="flex-1 px-3 py-2 bg-surface border border-outline text-sm uppercase" />
+              <button type="button" onclick="verifyBatchCode()" class="px-4 py-2 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Verify</button>
             </div>
-            <p id="batch-result" class="font-body text-body-sm text-tertiary font-medium">✓ Batch #PK-24 Verified: Pampore Mongra Grade A1 (Crocin 268 • ISO 3632)</p>
+            <p id="batch-result" class="text-xs text-tertiary font-medium">Batch #PK-24 Verified: Pampore Mongra Grade A1 (Crocin 268 &middot; ISO 3632)</p>
           </div>
         `;
       } else if (type === 'shipping') {
         titleEl.textContent = 'Shipping & Returns';
         bodyEl.innerHTML = `
-          <div class="space-y-3 font-body text-body-md text-on-surface-variant">
-            <p><strong class="text-on-surface">Complimentary Insured Shipping:</strong> All orders across India ship free via insured air courier from Srinagar &amp; New Delhi within 24–48 hours.</p>
-            <p><strong class="text-on-surface">Cash on Delivery (COD):</strong> Available across 19,000+ Indian PIN codes with zero extra surcharge.</p>
-            <p><strong class="text-on-surface">Tamper-Proof Returns:</strong> Unopened saffron apothecary seals and tagged handloom shawls are eligible for 7-day insured return.</p>
+          <div class="space-y-3 text-sm text-on-surface-variant leading-relaxed">
+            <p><strong class="text-on-surface">Insured Shipping:</strong> Complimentary air courier delivery across India within 24–48 hours of dispatch.</p>
+            <p><strong class="text-on-surface">Cash on Delivery:</strong> Available across 19,000+ Indian PIN codes at no extra fee.</p>
+            <p><strong class="text-on-surface">Returns:</strong> Unopened saffron seals and tagged Pashmina weaves are eligible for 7-day insured return.</p>
           </div>
         `;
       } else if (type === 'gst') {
         titleEl.textContent = 'GST Invoice Support';
         const latest = orders[0];
         bodyEl.innerHTML = `
-          <p class="font-body text-body-md text-on-surface-variant">All Kongposh prices are inclusive of applicable GST (5% on Saffron/Handloom, 12% on Walnut Woodwork).</p>
+          <p class="text-sm text-on-surface-variant">All listed prices include applicable GST (5% on Saffron and Handloom, 12% on Walnut Woodwork).</p>
           ${latest ? `
-            <div class="p-3.5 bg-surface-container border border-outline rounded-xs space-y-1.5 font-body text-body-sm">
-              <strong class="block text-on-surface">Latest Tax Invoice • ${latest.orderId}</strong>
+            <div class="p-4 bg-surface-container border border-outline space-y-1.5 text-xs">
+              <strong class="block text-sm text-on-surface">Latest Tax Invoice &middot; ${latest.orderId}</strong>
               <p>Billed To: ${latest.customer.name} ${latest.customer.gstin ? `(GSTIN: ${latest.customer.gstin})` : ''}</p>
               ${latest.gstIncluded ? `<p>Included GST: <strong>${formatINR(latest.gstIncluded)}</strong></p>` : ''}
-              <p>Total (Incl. GST): <strong>${formatINR(latest.total)}</strong></p>
-              <button type="button" onclick="window.print()" class="mt-2 px-3 py-1.5 bg-primary text-on-primary rounded-xs font-label text-label-sm uppercase">Print / Save PDF</button>
+              <p>Total: <strong>${formatINR(latest.total)}</strong></p>
+              <button type="button" onclick="window.print()" class="mt-2 px-4 py-2 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Print / Save PDF</button>
             </div>
-          ` : `
-            <p class="font-body text-body-sm text-on-surface-variant">Enter your company GSTIN during checkout to generate an automated B2B tax invoice.</p>
-          `}
+          ` : `<p class="text-xs text-on-surface-variant">Add your GSTIN during checkout to generate a tax invoice.</p>`}
         `;
       }
 
@@ -1528,11 +1293,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const res = await fetch(`/api/batches/${encodeURIComponent(val)}`);
           const data = await res.json();
           if (res.ok && data.verified && data.batch) {
-            resEl.className = 'font-body text-body-sm text-tertiary font-medium';
-            resEl.textContent = `✓ Batch #${data.batch.code} Verified: ${data.batch.product} (${data.batch.labReport})`;
+            resEl.className = 'text-xs text-tertiary font-medium';
+            resEl.textContent = `Batch #${data.batch.code} Verified: ${data.batch.product} (${data.batch.labReport})`;
             return;
           } else {
-            resEl.className = 'font-body text-body-sm text-primary font-medium';
+            resEl.className = 'text-xs text-primary font-medium';
             resEl.textContent = data.error || `Batch #${val} not found.`;
             return;
           }
@@ -1540,31 +1305,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       if (val === 'PK-24' || val === 'KP-24') {
-        resEl.className = 'font-body text-body-sm text-tertiary font-medium';
-        resEl.textContent = `✓ Batch #${val} Verified: Pampore Mongra Grade A1 (Crocin 268 • ISO 3632)`;
+        resEl.className = 'text-xs text-tertiary font-medium';
+        resEl.textContent = `Batch #${val} Verified: Pampore Mongra Grade A1 (Crocin 268 · ISO 3632)`;
       } else {
-        resEl.className = 'font-body text-body-sm text-primary font-medium';
-        resEl.textContent = `Batch #${val || 'UNKNOWN'} not found in Autumn 2026 registry. Try PK-24.`;
+        resEl.className = 'text-xs text-primary font-medium';
+        resEl.textContent = `Batch #${val || 'UNKNOWN'} not found. Try PK-24.`;
       }
     }
 
-    // Initialize state on load + backdrop/Escape handlers
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', () => {
       loadState();
       ['search-modal', 'cart-drawer', 'product-modal', 'checkout-modal', 'account-modal', 'support-modal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-          el.addEventListener('click', function (ev) {
+          el.addEventListener('click', ev => {
             if (ev.target === el) closeAllModals();
           });
         }
       });
     });
 
-    document.addEventListener('keydown', function (ev) {
+    document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') closeAllModals();
     });
   </script>
-
-
-</body></html>
+</body>
+</html>
