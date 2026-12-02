@@ -18,6 +18,7 @@ const {
 } = require('./src/auth');
 
 const PORT = parseInt(process.env.PORT || '4000', 10);
+const HOST = process.env.HOST || '0.0.0.0';
 const ROOT_DIR = __dirname;
 const MAX_BODY_BYTES = 1024 * 1024; // 1MB
 
@@ -119,10 +120,36 @@ function buildTimeline(status, createdAtStr) {
   }));
 }
 
+function isCrossSiteHttps(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+  const isHttps = proto === 'https' || Boolean(req.socket && req.socket.encrypted);
+  const origin = req.headers.origin || '';
+  const host = req.headers.host || '';
+  return Boolean(isHttps && origin && host && !origin.includes(host));
+}
+
 const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = reqUrl.pathname;
   const method = req.method.toUpperCase();
+
+  // CORS headers for cross-origin frontends calling https://kongposh.onrender.com
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
 
   try {
     // =========================================================================
@@ -337,7 +364,7 @@ const server = http.createServer(async (req, res) => {
         res,
         201,
         { success: true, user: sanitizeUser(newUser) },
-        { 'Set-Cookie': makeSessionCookie(token) }
+        { 'Set-Cookie': makeSessionCookie(token, undefined, isCrossSiteHttps(req)) }
       );
     }
 
@@ -366,7 +393,7 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { success: true, user: sanitizeUser(user) },
-        { 'Set-Cookie': makeSessionCookie(token) }
+        { 'Set-Cookie': makeSessionCookie(token, undefined, isCrossSiteHttps(req)) }
       );
     }
 
@@ -375,7 +402,7 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { success: true },
-        { 'Set-Cookie': clearSessionCookie() }
+        { 'Set-Cookie': clearSessionCookie(isCrossSiteHttps(req)) }
       );
     }
 
@@ -490,7 +517,7 @@ server.on('error', (err) => {
 
 db.initDatabase()
   .then(({ mode }) => {
-    server.listen(PORT, () => {
+    server.listen(PORT, HOST, () => {
       const addr = server.address();
       const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
       console.log('');

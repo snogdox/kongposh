@@ -106,6 +106,22 @@
 
   <script>
     const STATUS_OPTIONS = ['Confirmed', 'GI Inspected', 'Dispatched', 'Out for Delivery', 'Delivered', 'Cancelled'];
+    const RENDER_BACKEND_URL = 'https://kongposh.onrender.com';
+    const API_BASE =
+      typeof window !== 'undefined' &&
+      window.location.protocol.startsWith('http') &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.endsWith('.onrender.com'))
+        ? ''
+        : RENDER_BACKEND_URL;
+
+    function apiFetch(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, {
+        credentials: 'include',
+        ...options,
+      });
+    }
 
     function formatINR(n) {
       return '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -113,7 +129,7 @@
 
     async function checkAuthAndLoad() {
       try {
-        const res = await fetch('/api/admin/overview');
+        const res = await apiFetch('/api/admin/overview');
         if (res.ok) {
           const data = await res.json();
           showDashboard(data);
@@ -128,7 +144,7 @@
       const identifier = document.getElementById('adm-email').value.trim();
       const password = document.getElementById('adm-pass').value;
 
-      const res = await fetch('/api/auth/login', {
+      const res = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -143,7 +159,7 @@
     }
 
     async function loadDashboard() {
-      const res = await fetch('/api/admin/overview');
+      const res = await apiFetch('/api/admin/overview');
       if (res.ok) {
         const data = await res.json();
         showDashboard(data);
@@ -204,7 +220,7 @@
     }
 
     async function updateOrderStatus(orderId, status) {
-      await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+      await apiFetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -214,7 +230,7 @@
 
     async function updateStock(productId) {
       const val = document.getElementById(`stock-${productId}`).value;
-      await fetch(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
+      await apiFetch(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stock: Number(val) }),
@@ -223,7 +239,7 @@
     }
 
     async function adminLogout() {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await apiFetch('/api/auth/logout', { method: 'POST' });
       window.location.reload();
     }
 

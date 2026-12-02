@@ -88,12 +88,14 @@ function getSessionFromRequest(req) {
   return verifySession(token);
 }
 
-function makeSessionCookie(token, maxAgeSeconds = 30 * 24 * 60 * 60) {
-  return `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
+function makeSessionCookie(token, maxAgeSeconds = 30 * 24 * 60 * 60, crossSiteHttps = false) {
+  const sameSite = crossSiteHttps ? 'SameSite=None; Secure' : 'SameSite=Lax';
+  return `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; ${sameSite}; Path=/; Max-Age=${maxAgeSeconds}`;
 }
 
-function clearSessionCookie() {
-  return `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+function clearSessionCookie(crossSiteHttps = false) {
+  const sameSite = crossSiteHttps ? 'SameSite=None; Secure' : 'SameSite=Lax';
+  return `${COOKIE_NAME}=; HttpOnly; ${sameSite}; Path=/; Max-Age=0`;
 }
 
 module.exports = {
