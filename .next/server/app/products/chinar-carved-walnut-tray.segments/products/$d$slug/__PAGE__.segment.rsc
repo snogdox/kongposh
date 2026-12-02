@@ -1,0 +1,40 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+10:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/2x156-tjn27rs.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"slug","t":"d","k":null,"s":[]},"h":49250,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"products","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+1f:"/_next/static/chunks/2x156-tjn27rs.js"
+20:"ProductDetailClient"
+21:I[92355,["$3","$4","$5","$1f"],"$20"]
+22:I[27201,["$3","$4","$5"],"IconMark"]
+13:T4,slug1a:T4,sluga:C
+1a:C
+1d:C
+13:C
+1e:T47f,{"@context":"https://schema.org","@type":"Product","name":"Chinar-Carved Walnut Tray","description":"Carved from naturally seasoned Doon (Kashmir walnut) timber aged for over a decade to prevent warping, featuring raised Chinar leaf relief along the rim and a matte beeswax finish.","image":["https://lh3.googleusercontent.com/aida/ALJJyrB_gjiQqFAXzN11ztRFH9rQ1R8isgMQ30883VRjZ62MYSlycbY14m8FUatVyCGd-o9chGduvK2ZbX3RauLtXHf7BrAlRjzuxDjCqZCOFzJqw50XQojpjE9APzVOjMG46K6xvEzVzOOy2adVTUOMM-39sAq4GMKWLOsO-OesFaIoVWYHx1nGjBTQghN4OrEiqonlJJCmWe6cPmUV5U039aL_CSb0fNXHsrwie5OXD1smpZpmePhX5oDeY1M","https://lh3.googleusercontent.com/aida/ALJJyrBTuGD96CsIpRmYHp3W808cTAhgKbBCLHqZWHNX7aav9Ommp5LphovW1XgpaYHd4gwbXDhSQDgbHJzjpcuHiW0L2aYRD8YGMuLB1O9vU9ZC_YZGwTBkP-6caHFCPUharcPeUNHPotQIssjGPlE37k1nHa4MFDfdgLRABdUeOmcCMcnR08vfG-qSWoTgc7-uOW6TfQueh8Nk-dMUuh8RTfIeMXgDgmanhkohid8JDiMh3yyFXu10eBwcw_RcwxG1"],"sku":"KP-WOD-TRAY-12","brand":{"@type":"Brand","name":"Kongposh"},"offers":{"@type":"Offer","priceCurrency":"INR","price":"4200.00","availability":"https://schema.org/InStock"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":67}}e:[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$1e"}}],["$","$L21",null,{"product":{"id":"prod-walnut-tray","slug":"chinar-carved-walnut-tray","title":"Chinar-Carved Walnut Tray","subtitle":"Seasoned Kashmir walnut, hand-chiseled in Srinagar.","description":"Carved from naturally seasoned Doon (Kashmir walnut) timber aged for over a decade to prevent warping, featuring raised Chinar leaf relief along the rim and a matte beeswax finish.","categorySlug":"walnut-crafts","giCertified":true,"giRegistry":"GI Walnut Craft #183 • Srinagar","batchCode":"Karkhana #SR-11","origin":"Zadibal, Downtown Srinagar","material":"Seasoned Kashmir Walnut Wood","hsnCode":"44209090","gstRate":12,"rating":4.9,"reviewCount":67,"featured":true,"bestseller":true,"images":[{"url":"https://lh3.googleusercontent.com/aida/ALJJyrB_gjiQqFAXzN11ztRFH9rQ1R8isgMQ30883VRjZ62MYSlycbY14m8FUatVyCGd-o9chGduvK2ZbX3RauLtXHf7BrAlRjzuxDjCqZCOFzJqw50XQojpjE9APzVOjMG46K6xvEzVzOOy2adVTUOMM-39sAq4GMKWLOsO-OesFaIoVWYHx1nGjBTQghN4OrEiqonlJJCmWe6cPmUV5U039aL_CSb0fNXHsrwie5OXD1smpZpmePhX5oDeY1M","alt":"Chinar-Carved Kashmiri Walnut Wood Tray"},{"url":"https://lh3.googleusercontent.com/aida/ALJJyrBTuGD96CsIpRmYHp3W808cTAhgKbBCLHqZWHNX7aav9Ommp5LphovW1XgpaYHd4gwbXDhSQDgbHJzjpcuHiW0L2aYRD8YGMuLB1O9vU9ZC_YZGwTBkP-6caHFCPUharcPeUNHPotQIssjGPlE37k1nHa4MFDfdgLRABdUeOmcCMcnR08vfG-qSWoTgc7-uOW6TfQueh8Nk-dMUuh8RTfIeMXgDgmanhkohid8JDiMh3yyFXu10eBwcw_RcwxG1","alt":"Carved Kashmiri walnut wood box detail"}],"variants":[{"id":"var-tray-md","sku":"KP-WOD-TRAY-12","label":"12×8 in","weightGrams":780,"pricePaise":420000,"mrpPaise":480000,"stock":9,"attributes":{"Size":"12×8 inches"}},{"id":"var-tray-lg","sku":"KP-WOD-TRAY-16","label":"16×10 in","weightGrams":1150,"pricePaise":640000,"mrpPaise":720000,"stock":5,"attributes":{"Size":"16×10 inches"}}],"authenticityNotes":["Hand-carved without CNC routing; subtle chisel marks confirm single-artisan provenance.","Finished solely with food-safe raw linseed oil and Himalayan beeswax."],"reviews":[{"id":"rev-5","author":"Nandini Kapoor","city":"Chandigarh","rating":5,"title":"Heirloom piece for our tea table","body":"The grain and deep relief carving on the handles look extraordinary in person.","verified":true,"date":"2026-10-25"}]}}]]
+11:null
+18:[["$","title","0",{"children":"Chinar-Carved Walnut Tray | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Seasoned Kashmir walnut, hand-chiseled in Srinagar."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Chinar-Carved Walnut Tray | Kongposh"}],["$","meta","4",{"property":"og:description","content":"Seasoned Kashmir walnut, hand-chiseled in Srinagar."}],["$","meta","5",{"property":"og:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrB_gjiQqFAXzN11ztRFH9rQ1R8isgMQ30883VRjZ62MYSlycbY14m8FUatVyCGd-o9chGduvK2ZbX3RauLtXHf7BrAlRjzuxDjCqZCOFzJqw50XQojpjE9APzVOjMG46K6xvEzVzOOy2adVTUOMM-39sAq4GMKWLOsO-OesFaIoVWYHx1nGjBTQghN4OrEiqonlJJCmWe6cPmUV5U039aL_CSb0fNXHsrwie5OXD1smpZpmePhX5oDeY1M"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Chinar-Carved Walnut Tray | Kongposh"}],["$","meta","8",{"name":"twitter:description","content":"Seasoned Kashmir walnut, hand-chiseled in Srinagar."}],["$","meta","9",{"name":"twitter:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrB_gjiQqFAXzN11ztRFH9rQ1R8isgMQ30883VRjZ62MYSlycbY14m8FUatVyCGd-o9chGduvK2ZbX3RauLtXHf7BrAlRjzuxDjCqZCOFzJqw50XQojpjE9APzVOjMG46K6xvEzVzOOy2adVTUOMM-39sAq4GMKWLOsO-OesFaIoVWYHx1nGjBTQghN4OrEiqonlJJCmWe6cPmUV5U039aL_CSb0fNXHsrwie5OXD1smpZpmePhX5oDeY1M"}],["$","link","10",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L22","11",{}]]
+1c:false
+1b:1718
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"

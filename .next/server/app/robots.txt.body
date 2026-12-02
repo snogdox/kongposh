@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /account
+
+Sitemap: https://kongposh.in/sitemap.xml

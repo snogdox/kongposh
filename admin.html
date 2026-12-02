@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kongposh Atelier — Admin &amp; Order Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#9E2A2B',
+            'on-primary': '#FAF7F2',
+            secondary: '#B8860B',
+            tertiary: '#3A4F41',
+            surface: '#FAF7F2',
+            'on-surface': '#1F1B18',
+            'surface-container': '#F2ECE1',
+            'on-surface-variant': '#58413F',
+            outline: '#E5DEC9',
+            'walnut-deep': '#1F1B18',
+            'on-walnut-deep': '#F2ECE1',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <header class="bg-walnut-deep text-on-walnut-deep border-b border-secondary/40 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/" class="font-display text-2xl tracking-widest uppercase font-semibold">KONGPOSH</a>
+      <span class="text-xs uppercase tracking-widest border border-secondary px-2 py-0.5 text-secondary">Atelier Admin</span>
+    </div>
+    <div class="flex items-center gap-4 text-sm">
+      <a href="/" class="hover:underline">View Storefront →</a>
+      <button id="btn-admin-logout" onclick="adminLogout()" class="hidden text-xs uppercase tracking-wider border border-on-walnut-deep/30 px-3 py-1 hover:border-secondary">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto p-6">
+    <!-- Login Gate -->
+    <section id="admin-login-box" class="max-w-md mx-auto mt-12 bg-surface-container border border-outline p-6">
+      <h1 class="font-display text-3xl mb-1">Atelier Sign In</h1>
+      <p class="text-xs text-on-surface-variant mb-5">Manage Pampore &amp; Srinagar orders, stock, and dispatches.</p>
+      <div id="login-err" class="hidden mb-4 p-3 bg-red-100 text-red-900 text-xs border border-red-300"></div>
+      <form onsubmit="handleAdminLogin(event)" class="flex flex-col gap-3">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Admin Email</label>
+          <input id="adm-email" type="email" value="admin@kongposh.in" required class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Password</label>
+          <input id="adm-pass" type="password" value="kongposh2026!" required class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+        </div>
+        <button type="submit" class="mt-2 py-2.5 bg-primary text-on-primary text-xs uppercase tracking-widest font-semibold hover:bg-walnut-deep transition-colors">
+          Enter Atelier Dashboard
+        </button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="admin-dashboard" class="hidden space-y-8">
+      <!-- Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-surface-container border border-outline p-4">
+          <span class="text-[11px] uppercase tracking-widest text-on-surface-variant">Total Revenue</span>
+          <p id="m-rev" class="font-display text-3xl font-semibold mt-1 tabular-nums">₹0</p>
+        </div>
+        <div class="bg-surface-container border border-outline p-4">
+          <span class="text-[11px] uppercase tracking-widest text-on-surface-variant">Total Orders</span>
+          <p id="m-orders" class="font-display text-3xl font-semibold mt-1 tabular-nums">0</p>
+        </div>
+        <div class="bg-surface-container border border-outline p-4">
+          <span class="text-[11px] uppercase tracking-widest text-on-surface-variant">Active Dispatches</span>
+          <p id="m-pending" class="font-display text-3xl font-semibold text-primary mt-1 tabular-nums">0</p>
+        </div>
+        <div class="bg-surface-container border border-outline p-4">
+          <span class="text-[11px] uppercase tracking-widest text-on-surface-variant">Catalog Offerings</span>
+          <p id="m-products" class="font-display text-3xl font-semibold mt-1 tabular-nums">0</p>
+        </div>
+      </div>
+
+      <!-- Orders Queue -->
+      <div>
+        <div class="flex items-center justify-between border-b border-outline pb-2 mb-4">
+          <h2 class="font-display text-2xl">Incoming Heritage Orders</h2>
+          <button onclick="loadDashboard()" class="text-xs uppercase tracking-wider text-primary hover:underline">Refresh</button>
+        </div>
+        <div id="orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Inventory Controls -->
+      <div>
+        <h2 class="font-display text-2xl border-b border-outline pb-2 mb-4">Atelier Stock Inventory</h2>
+        <div id="products-list" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATUS_OPTIONS = ['Confirmed', 'GI Inspected', 'Dispatched', 'Out for Delivery', 'Delivered', 'Cancelled'];
+
+    function formatINR(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    async function checkAuthAndLoad() {
+      try {
+        const res = await fetch('/api/admin/overview');
+        if (res.ok) {
+          const data = await res.json();
+          showDashboard(data);
+        }
+      } catch {}
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-err');
+      errBox.classList.add('hidden');
+      const identifier = document.getElementById('adm-email').value.trim();
+      const password = document.getElementById('adm-pass').value;
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.user?.role !== 'ADMIN') {
+        errBox.textContent = data.error || 'Admin access required.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      await loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/admin/overview');
+      if (res.ok) {
+        const data = await res.json();
+        showDashboard(data);
+      }
+    }
+
+    function showDashboard(data) {
+      document.getElementById('admin-login-box').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      document.getElementById('btn-admin-logout').classList.remove('hidden');
+
+      document.getElementById('m-rev').textContent = formatINR(data.metrics.totalRevenue);
+      document.getElementById('m-orders').textContent = data.metrics.totalOrders;
+      document.getElementById('m-pending').textContent = data.metrics.pendingCod;
+      document.getElementById('m-products').textContent = data.metrics.totalProducts;
+
+      const ordersList = document.getElementById('orders-list');
+      if (data.orders.length === 0) {
+        ordersList.innerHTML = `<div class="p-8 text-center border border-dashed border-outline text-sm text-on-surface-variant">No orders placed yet. Place an order on the storefront to see it here!</div>`;
+      } else {
+        ordersList.innerHTML = data.orders.map(o => `
+          <div class="bg-surface border border-outline p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <strong class="text-sm tabular-nums">${o.orderId}</strong>
+                <span class="text-xs px-2 py-0.5 bg-surface-container border border-outline">${o.paymentMethod}</span>
+                <span class="text-xs text-on-surface-variant">${o.date}</span>
+              </div>
+              <p class="text-sm font-medium">${o.customer.name} • ${o.customer.phone}</p>
+              <p class="text-xs text-on-surface-variant">${o.customer.address}, ${o.customer.city} - ${o.customer.pin}</p>
+              <p class="text-xs text-tertiary font-medium">${o.items.map(i => `${i.qty}× ${i.title} (${i.variant})`).join(' | ')}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl font-semibold tabular-nums">${formatINR(o.total)}</span>
+              <select onchange="updateOrderStatus('${o.orderId}', this.value)" class="px-2.5 py-1.5 bg-surface-container border border-outline text-xs font-semibold">
+                ${STATUS_OPTIONS.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const productsList = document.getElementById('products-list');
+      productsList.innerHTML = data.products.map(p => `
+        <div class="bg-surface border border-outline p-4 flex items-center gap-4">
+          <img src="${p.image}" alt="${p.title}" class="w-16 h-16 object-cover border border-outline" />
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] uppercase tracking-widest text-tertiary">${p.badge}</span>
+            <h3 class="font-display text-lg font-semibold truncate">${p.title}</h3>
+            <div class="flex items-center gap-2 mt-2">
+              <label class="text-xs text-on-surface-variant">Stock:</label>
+              <input id="stock-${p.id}" type="number" min="0" value="${p.stock}" class="w-20 px-2 py-1 bg-surface-container border border-outline text-xs tabular-nums" />
+              <button onclick="updateStock('${p.id}')" class="px-3 py-1 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Save</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      loadDashboard();
+    }
+
+    async function updateStock(productId) {
+      const val = document.getElementById(`stock-${productId}`).value;
+      await fetch(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stock: Number(val) }),
+      });
+      loadDashboard();
+    }
+
+    async function adminLogout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAuthAndLoad);
+  </script>
+</body>
+</html>

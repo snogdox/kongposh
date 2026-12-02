@@ -1,0 +1,34 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+e:"$Sreact.suspense"
+10:I[97367,["$3","$4","$5"],"OutletBoundary"]
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+18:I[27201,["$3","$4","$5"],"IconMark"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":16546,"d":{"r":["$","$2","c",{"children":[["$","$e",null,{"fallback":["$","div",null,{"className":"max-w-5xl mx-auto px-4 py-12 font-body text-sm text-on-surface-variant","children":"Loading order details & GST invoice..."}],"children":"$Lf"}],[["$","script","script-0",{"src":"/_next/static/chunks/3h0ub0_u4pyby.js","async":true}]],["$","$L10",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"number","t":"d","k":null,"s":[]},"h":16482,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"orders","h":16450,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":16402,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Order Details & GST Tax Invoice | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Authentic GI-certified Pampore Mongra saffron, hand-spun Kani Pashmina, single-orchard Mamra almonds, and Srinagar walnut woodwork delivered across India."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","4",{"property":"og:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","meta","5",{"property":"og:site_name","content":"Kongposh"}],["$","meta","6",{"property":"og:locale","content":"en_IN"}],["$","meta","7",{"property":"og:type","content":"website"}],["$","meta","8",{"name":"twitter:card","content":"summary"}],["$","meta","9",{"name":"twitter:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","10",{"name":"twitter:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","link","11",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L18","12",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+11:null
+a:C
+1a:C
+1d:C
+13:C
+1c:true
+1b:3389
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"

@@ -1,0 +1,39 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+10:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/0fxdxqjl8mumz.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"category","t":"d","k":null,"s":[]},"h":49250,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"shop","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+1e:"/_next/static/chunks/0fxdxqjl8mumz.js"
+1f:I[56834,["$3","$4","$5","$1e"],"CatalogBrowser"]
+20:I[27201,["$3","$4","$5"],"IconMark"]
+13:T8,category1a:T8,categorya:C
+1a:C
+1d:C
+13:C
+e:["$","$10",null,{"fallback":["$","div",null,{"className":"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-body text-sm text-on-surface-variant","children":["Loading ","Walnut Woodwork","..."]}],"children":["$","$L1f",null,{"initialCategory":"walnut-crafts"}]}]
+11:null
+18:[["$","title","0",{"children":"Walnut Woodwork — Srinagar Karkhana | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Seasoned 10-year Kashmir walnut wood carved by third-generation master artisans in Downtown Srinagar."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","4",{"property":"og:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","meta","5",{"property":"og:site_name","content":"Kongposh"}],["$","meta","6",{"property":"og:locale","content":"en_IN"}],["$","meta","7",{"property":"og:type","content":"website"}],["$","meta","8",{"name":"twitter:card","content":"summary"}],["$","meta","9",{"name":"twitter:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","10",{"name":"twitter:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","link","11",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L20","12",{}]]
+1c:false
+1b:1718
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"

@@ -1,0 +1,35 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+c:"$Sreact.suspense"
+d:"/_next/static/chunks/0fxdxqjl8mumz.js"
+e:I[56834,["$3","$4","$5","$d"],"CatalogBrowser"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+13:"ViewportBoundary"
+14:I[97367,["$3","$4","$5"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$3","$4","$5"],"$15"]
+17:I[27201,["$3","$4","$5"],"IconMark"]
+9:X
+9:C
+a:X
+a:300
+a:C
+12:X
+12:C
+b:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":[["$","$c",null,{"fallback":["$","div",null,{"className":"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-body text-sm text-on-surface-variant","children":"Loading curated Kashmiri catalog..."}],"children":["$","$Le",null,{}]}],[["$","script","script-0",{"src":"/_next/static/chunks/0fxdxqjl8mumz.js","async":true}]],["$","$Lf",null,{"children":["$","$c",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":"$12","s":"$a"}}]]
+1:[["children",{"s":"shop","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+19:X
+19:C
+1c:X
+1c:C
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Shop Kashmiri Saffron, Pashmina & Heritage Crafts | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Browse GI-certified Pampore Mongra saffron, hand-spun Kani Pashmina shawls, Mamra almonds, Kagzi walnuts, and carved Srinagar walnut woodwork."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","4",{"property":"og:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","meta","5",{"property":"og:site_name","content":"Kongposh"}],["$","meta","6",{"property":"og:locale","content":"en_IN"}],["$","meta","7",{"property":"og:type","content":"website"}],["$","meta","8",{"name":"twitter:card","content":"summary"}],["$","meta","9",{"name":"twitter:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","10",{"name":"twitter:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","link","11",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L17","12",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@18","v":"$19","s":"$a"}},"a":"$@1a","u":"$@1b","b":"Es8iXB7kR4EEwMVciX92r","r":"$1c"}
+10:null
+1b:false
+1a:null
+8:"$undefined"
+18:"$undefined"
+11:"$undefined"

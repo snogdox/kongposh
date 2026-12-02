@@ -1,0 +1,40 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+10:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/2x156-tjn27rs.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"slug","t":"d","k":null,"s":[]},"h":49250,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"products","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+1e:"/_next/static/chunks/2x156-tjn27rs.js"
+1f:"ProductDetailClient"
+20:I[92355,["$3","$4","$5","$1e"],"$1f"]
+21:I[27201,["$3","$4","$5"],"IconMark"]
+13:T4,slug1a:T4,sluga:C
+1a:C
+1d:C
+13:C
+e:[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Royal Kashmiri Kahwa & Saffron Infusion\",\"description\":\"Traditional celebratory kahwa curated for effortless brewing at home. Steep one spoon in simmering water and finish with crushed Mamra almonds.\",\"image\":[\"https://lh3.googleusercontent.com/aida/ALJJyrBWiPYqtLeGpzyYK6vfN-9vuvfoIJAeEE9uC_5_TYoeWNFyqvWU-HbVY8RHknk0rmakcDBxtl_hkkAwLfj2_NlTAJl-DXuRqIP57uXV6VBkWctarqYqjdykuP-IyhK5yCXlMh_n937HkHBhvswApXKsZjV7Tn3_a2UOOPYLA8qLPIAdbx9FB7lgW2QAp7e4hSs6Cdt9cv1bOJIl1E2BsyWMpEPaREY8ZC-FSizrlDdzc_fDjzMVDMumztgCZ4hRngw\"],\"sku\":\"KP-SAF-KAHWA-100\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Kongposh\"},\"offers\":{\"@type\":\"Offer\",\"priceCurrency\":\"INR\",\"price\":\"690.00\",\"availability\":\"https://schema.org/InStock\"},\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":4.8,\"reviewCount\":95}}"}}],["$","$L20",null,{"product":{"id":"prod-kahwa-elixir","slug":"royal-kashmiri-kahwa-saffron-tin","title":"Royal Kashmiri Kahwa & Saffron Infusion","subtitle":"Whole-leaf green tea blended with green cardamom, cinnamon bark & Pampore saffron.","description":"Traditional celebratory kahwa curated for effortless brewing at home. Steep one spoon in simmering water and finish with crushed Mamra almonds.","categorySlug":"pampore-saffron","giCertified":true,"giRegistry":"Pampore Saffron Blend • FSSAI Certified","batchCode":"Batch #KW-26","origin":"Srinagar Spice Cellar","material":"Green Tea, Cardamom, Cinnamon, Mongra Saffron","hsnCode":"09021020","gstRate":5,"rating":4.8,"reviewCount":95,"featured":false,"bestseller":false,"images":[{"url":"https://lh3.googleusercontent.com/aida/ALJJyrBWiPYqtLeGpzyYK6vfN-9vuvfoIJAeEE9uC_5_TYoeWNFyqvWU-HbVY8RHknk0rmakcDBxtl_hkkAwLfj2_NlTAJl-DXuRqIP57uXV6VBkWctarqYqjdykuP-IyhK5yCXlMh_n937HkHBhvswApXKsZjV7Tn3_a2UOOPYLA8qLPIAdbx9FB7lgW2QAp7e4hSs6Cdt9cv1bOJIl1E2BsyWMpEPaREY8ZC-FSizrlDdzc_fDjzMVDMumztgCZ4hRngw","alt":"Royal Kashmiri Kahwa with Pampore saffron threads"}],"variants":[{"id":"var-kahwa-100g","sku":"KP-SAF-KAHWA-100","label":"100g Tin","weightGrams":100,"pricePaise":69000,"mrpPaise":78000,"stock":41,"attributes":{"Pack":"100g Brass-Lid Tin (40 cups)"}},{"id":"var-kahwa-250g","sku":"KP-SAF-KAHWA-250","label":"250g Tin","weightGrams":250,"pricePaise":159000,"mrpPaise":180000,"stock":22,"attributes":{"Pack":"250g Refill Caddy (100 cups)"}}],"authenticityNotes":["Zero artificial essence or flavouring oils.","Whole crushed green cardamom pods and pure Pampore saffron strands visible in every scoop."],"reviews":[]}}]]
+11:null
+18:[["$","title","0",{"children":"Royal Kashmiri Kahwa & Saffron Infusion | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Whole-leaf green tea blended with green cardamom, cinnamon bark & Pampore saffron."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Royal Kashmiri Kahwa & Saffron Infusion | Kongposh"}],["$","meta","4",{"property":"og:description","content":"Whole-leaf green tea blended with green cardamom, cinnamon bark & Pampore saffron."}],["$","meta","5",{"property":"og:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrBWiPYqtLeGpzyYK6vfN-9vuvfoIJAeEE9uC_5_TYoeWNFyqvWU-HbVY8RHknk0rmakcDBxtl_hkkAwLfj2_NlTAJl-DXuRqIP57uXV6VBkWctarqYqjdykuP-IyhK5yCXlMh_n937HkHBhvswApXKsZjV7Tn3_a2UOOPYLA8qLPIAdbx9FB7lgW2QAp7e4hSs6Cdt9cv1bOJIl1E2BsyWMpEPaREY8ZC-FSizrlDdzc_fDjzMVDMumztgCZ4hRngw"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Royal Kashmiri Kahwa & Saffron Infusion | Kongposh"}],["$","meta","8",{"name":"twitter:description","content":"Whole-leaf green tea blended with green cardamom, cinnamon bark & Pampore saffron."}],["$","meta","9",{"name":"twitter:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrBWiPYqtLeGpzyYK6vfN-9vuvfoIJAeEE9uC_5_TYoeWNFyqvWU-HbVY8RHknk0rmakcDBxtl_hkkAwLfj2_NlTAJl-DXuRqIP57uXV6VBkWctarqYqjdykuP-IyhK5yCXlMh_n937HkHBhvswApXKsZjV7Tn3_a2UOOPYLA8qLPIAdbx9FB7lgW2QAp7e4hSs6Cdt9cv1bOJIl1E2BsyWMpEPaREY8ZC-FSizrlDdzc_fDjzMVDMumztgCZ4hRngw"}],["$","link","10",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L21","11",{}]]
+1c:false
+1b:1718
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"

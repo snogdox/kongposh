@@ -1,0 +1,33 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+c:I[97367,["$3","$4","$5"],"OutletBoundary"]
+d:"$Sreact.suspense"
+11:"ViewportBoundary"
+12:I[97367,["$3","$4","$5"],"$11"]
+13:"MetadataBoundary"
+14:I[97367,["$3","$4","$5"],"$13"]
+15:I[27201,["$3","$4","$5"],"IconMark"]
+9:X
+9:C
+a:X
+a:300
+a:C
+10:X
+10:C
+b:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":[["$","article",null,{"className":"max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col gap-6","children":[["$","header",null,{"className":"border-b border-outline pb-5","children":[["$","span",null,{"className":"font-label text-[11px] uppercase tracking-widest text-tertiary","children":"Patron Assurance"}],["$","h1",null,{"className":"font-headline text-3xl sm:text-4xl text-on-surface mt-1","children":"Returns, Exchanges & Refunds"}],"$undefined"]}],["$","div",null,{"className":"flex flex-col gap-5 font-body text-sm text-on-surface leading-relaxed","children":[["$","p",null,{"children":[["$","strong",null,{"children":"Handicrafts & Pashmina:"}]," Eligible for a 7-day unworn, unwashed return with intact GI hologram tags and original cedar-muslin wrap."]}],["$","p",null,{"children":[["$","strong",null,{"children":"Saffron & Dry Fruits:"}]," Due to food safety norms, perishable jars and pouches are non-returnable once opened, unless the tamper seal arrived damaged or transit leakage occurred (covered 100% by instant replacement or refund)."]}],["$","p",null,{"children":[["$","strong",null,{"children":"Refund Processing:"}]," Verified prepaid refunds are settled via Razorpay to the original UPI/card source within 5–7 working days."]}]]}]]}],null,["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":"$10","s":"$a"}}]]
+1:[["children",{"s":"refund-policy","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+17:X
+17:C
+1a:X
+1a:C
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L12",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Refund & Return Policy | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Authentic GI-certified Pampore Mongra saffron, hand-spun Kani Pashmina, single-orchard Mamra almonds, and Srinagar walnut woodwork delivered across India."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","4",{"property":"og:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","meta","5",{"property":"og:site_name","content":"Kongposh"}],["$","meta","6",{"property":"og:locale","content":"en_IN"}],["$","meta","7",{"property":"og:type","content":"website"}],["$","meta","8",{"name":"twitter:card","content":"summary"}],["$","meta","9",{"name":"twitter:title","content":"Kongposh — Kashmiri Saffron, Pashmina & Heritage Crafts"}],["$","meta","10",{"name":"twitter:description","content":"From the Valley's High Meadows to Your Home. GI-certified saffron, hand-spun Pashmina, orchards, and walnut craft."}],["$","link","11",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L15","12",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@16","v":"$17","s":"$a"}},"a":"$@18","u":"$@19","b":"Es8iXB7kR4EEwMVciX92r","r":"$1a"}
+e:null
+19:false
+18:null
+8:"$undefined"
+16:"$undefined"
+f:"$undefined"

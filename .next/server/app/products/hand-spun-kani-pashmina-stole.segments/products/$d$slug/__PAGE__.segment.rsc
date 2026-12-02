@@ -1,0 +1,40 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+10:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/2x156-tjn27rs.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"slug","t":"d","k":null,"s":[]},"h":49250,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"products","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+1f:"/_next/static/chunks/2x156-tjn27rs.js"
+20:"ProductDetailClient"
+21:I[92355,["$3","$4","$5","$1f"],"$20"]
+22:I[27201,["$3","$4","$5"],"IconMark"]
+13:T4,slug1a:T4,sluga:C
+1a:C
+1d:C
+13:C
+1e:T4bf,{"@context":"https://schema.org","@type":"Product","name":"Hand-Spun Kani Pashmina Stole","description":"Woven over 4 months by master weavers in Kanihama, Budgam, this stole blends ivory raw-silk warmth with saffron-crimson and antique-brass chinar borders. Every weave follows a coded talim script and carries the official Kashmir Pashmina GI seal.","image":["https://lh3.googleusercontent.com/aida/ALJJyrAKvLsH3yaJSzmZamHnZdS6z2xxezRgssMnkJT8UZktIAf8OdvcTSPePSer6KQ1CDl3DSzpB1tils9odO67zGkm738V3Q4vaUbjFQFeXJfM3EZSsIa2vSRKer6_ZoBtmeeAZ4U-6W-XbLIYUcvMwNaOBFfNVOfCfsrFDbVztHunvw2W9sWmBdN9rt35po_W9tpum2EqITff8TEmk3eEZsAsdSFCoVGDMdFGS-c7uvX_HIv0gpIm90LW5A","https://lh3.googleusercontent.com/aida/ALJJyrBVGYayHrVhfcvhZkSFlNbzPd9zYabg3xA-Hx5jvJDPc7BgnBIJ7vwsHggp-t5PCb1Pl-D05rqMRyQBCBlR-Gj0RghiLby3nYK-oSV__6zXTeQkWDZgnc4mqpCj5W5dWF0D1G6RvB3dhbLRtaqEVSReyiGXnSkuq-FJb458Sht8ZY20wZAvVTHOSfC9M5bZ1IOK4JtcTUW14XwF31MxCb4wpouhWqo4bQtPISs9XQL3_tQYA4n3cakK_s_m"],"sku":"KP-PAS-KANI-200","brand":{"@type":"Brand","name":"Kongposh"},"offers":{"@type":"Offer","priceCurrency":"INR","price":"18500.00","availability":"https://schema.org/InStock"},"aggregateRating":{"@type":"AggregateRating","ratingValue":5,"reviewCount":42}}e:[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$1e"}}],["$","$L21",null,{"product":{"id":"prod-kani-stole","slug":"hand-spun-kani-pashmina-stole","title":"Hand-Spun Kani Pashmina Stole","subtitle":"Authentic Changthangi underfleece woven using wooden kani bobbins in Kanihama.","description":"Woven over 4 months by master weavers in Kanihama, Budgam, this stole blends ivory raw-silk warmth with saffron-crimson and antique-brass chinar borders. Every weave follows a coded talim script and carries the official Kashmir Pashmina GI seal.","categorySlug":"kani-pashmina","giCertified":true,"giRegistry":"GI Handloom #56 • Craft Development Institute","batchCode":"Loom #KH-19","origin":"Kanihama, Budgam, Kashmir","material":"100% Hand-Spun Changthangi Cashmere","hsnCode":"62142010","gstRate":5,"rating":5,"reviewCount":42,"featured":true,"bestseller":true,"images":[{"url":"https://lh3.googleusercontent.com/aida/ALJJyrAKvLsH3yaJSzmZamHnZdS6z2xxezRgssMnkJT8UZktIAf8OdvcTSPePSer6KQ1CDl3DSzpB1tils9odO67zGkm738V3Q4vaUbjFQFeXJfM3EZSsIa2vSRKer6_ZoBtmeeAZ4U-6W-XbLIYUcvMwNaOBFfNVOfCfsrFDbVztHunvw2W9sWmBdN9rt35po_W9tpum2EqITff8TEmk3eEZsAsdSFCoVGDMdFGS-c7uvX_HIv0gpIm90LW5A","alt":"Hand-Spun Kani Pashmina Stole folded"},{"url":"https://lh3.googleusercontent.com/aida/ALJJyrBVGYayHrVhfcvhZkSFlNbzPd9zYabg3xA-Hx5jvJDPc7BgnBIJ7vwsHggp-t5PCb1Pl-D05rqMRyQBCBlR-Gj0RghiLby3nYK-oSV__6zXTeQkWDZgnc4mqpCj5W5dWF0D1G6RvB3dhbLRtaqEVSReyiGXnSkuq-FJb458Sht8ZY20wZAvVTHOSfC9M5bZ1IOK4JtcTUW14XwF31MxCb4wpouhWqo4bQtPISs9XQL3_tQYA4n3cakK_s_m","alt":"Kani Pashmina loom weave close-up"}],"variants":[{"id":"var-kani-stole","sku":"KP-PAS-KANI-200","label":"200×70 cm","weightGrams":165,"pricePaise":1850000,"mrpPaise":2100000,"stock":4,"attributes":{"Dimensions":"200×70 cm (Stole)"}},{"id":"var-kani-shawl","sku":"KP-PAS-KANI-210","label":"210×100 cm","weightGrams":240,"pricePaise":3400000,"mrpPaise":3800000,"stock":2,"attributes":{"Dimensions":"210×100 cm (Full Shawl)"}}],"authenticityNotes":["Microscopic fiber verification: 13.4-micron pure Changthangi wool, zero nylon or viscose blend.","Hand-spun on yinder spinning wheel and hand-woven on wooden loom (no powerloom tension).","Delivered in a cedar-scented muslin storage wrap with signed weaver provenance card."],"reviews":[{"id":"rev-3","author":"Meera Krishnan","city":"Bengaluru","rating":5,"title":"Featherlight warmth, museum-grade weave","body":"Passed the ring test effortlessly and came with the official CDI GI tag. The packaging felt deeply thoughtful.","verified":true,"date":"2026-10-29"}]}}]]
+11:null
+18:[["$","title","0",{"children":"Hand-Spun Kani Pashmina Stole | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Authentic Changthangi underfleece woven using wooden kani bobbins in Kanihama."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Hand-Spun Kani Pashmina Stole | Kongposh"}],["$","meta","4",{"property":"og:description","content":"Authentic Changthangi underfleece woven using wooden kani bobbins in Kanihama."}],["$","meta","5",{"property":"og:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrAKvLsH3yaJSzmZamHnZdS6z2xxezRgssMnkJT8UZktIAf8OdvcTSPePSer6KQ1CDl3DSzpB1tils9odO67zGkm738V3Q4vaUbjFQFeXJfM3EZSsIa2vSRKer6_ZoBtmeeAZ4U-6W-XbLIYUcvMwNaOBFfNVOfCfsrFDbVztHunvw2W9sWmBdN9rt35po_W9tpum2EqITff8TEmk3eEZsAsdSFCoVGDMdFGS-c7uvX_HIv0gpIm90LW5A"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Hand-Spun Kani Pashmina Stole | Kongposh"}],["$","meta","8",{"name":"twitter:description","content":"Authentic Changthangi underfleece woven using wooden kani bobbins in Kanihama."}],["$","meta","9",{"name":"twitter:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrAKvLsH3yaJSzmZamHnZdS6z2xxezRgssMnkJT8UZktIAf8OdvcTSPePSer6KQ1CDl3DSzpB1tils9odO67zGkm738V3Q4vaUbjFQFeXJfM3EZSsIa2vSRKer6_ZoBtmeeAZ4U-6W-XbLIYUcvMwNaOBFfNVOfCfsrFDbVztHunvw2W9sWmBdN9rt35po_W9tpum2EqITff8TEmk3eEZsAsdSFCoVGDMdFGS-c7uvX_HIv0gpIm90LW5A"}],["$","link","10",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L22","11",{}]]
+1c:false
+1b:1718
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"

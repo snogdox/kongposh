@@ -1,0 +1,40 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:"/_next/static/chunks/1f_9j_bpmmloj.js"
+5:"/_next/static/chunks/3qve7pt--a4b_.js"
+6:I[39756,["$3","$4","$5"],"default"]
+7:I[37457,["$3","$4","$5"],"default"]
+f:I[97367,["$3","$4","$5"],"OutletBoundary"]
+10:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4","$5"],"$16"]
+9:X
+9:C
+a:X
+a:300
+13:X
+d:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":["$Le",[["$","script","script-0",{"src":"/_next/static/chunks/2x156-tjn27rs.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$a"}}]]
+b:[["children",{"s":{"n":"slug","t":"d","k":null,"s":[]},"h":49250,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@c","v":"$9","s":"$a"},"c":"$Qd"}]]
+1:[["children",{"s":"products","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+1a:X
+1d:X
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$a"}},"a":"$@1b","u":"$@1c","b":"Es8iXB7kR4EEwMVciX92r","r":"$1d"}
+1f:"/_next/static/chunks/2x156-tjn27rs.js"
+20:"ProductDetailClient"
+21:I[92355,["$3","$4","$5","$1f"],"$20"]
+22:I[27201,["$3","$4","$5"],"IconMark"]
+13:T4,slug1a:T4,sluga:C
+1a:C
+1d:C
+13:C
+1e:T4a7,{"@context":"https://schema.org","@type":"Product","name":"Kashmiri Mamra Almonds","description":"Unlike commercial flat almonds, indigenous Kashmiri Mamra almonds are small, concave, and carry nearly 50% natural almond oil. Grown without synthetic irrigation in Pulwama highlands and hand-cracked to order each week.","image":["https://lh3.googleusercontent.com/aida/ALJJyrApG0z94pgU0lwzq_8odE-QUd2V0JQTVzp55TchSGs95Uee1zygoGdfFnI1mY8FRnEbgC1OzkEWs4QNbS-nbCYU6va4zkXS8yAW0DdaW9fxcl6Vicwz2LMo0ZWb5ps7411h15VxRH7bhpAtmiLMdAYogV58YJKj2X_h5nITS6ynIDxs88ch_AQ12GV6R5xxNK6dgtllwfy0BldYT2TmfehXXFUz_4-DipSOIJ72G1vjs97XK-6Bf_shElvKLZc","https://lh3.googleusercontent.com/aida/ALJJyrCGFob5ShNn5fcwYkx8kOZHk4Op6VXyMv5hUGVIkyZBDbFwnAPGPG0TnQBNuYXZjxyeh-xFjhmBdtBrtbCrMtHkJATvxfPzS_GK7FOAoAF0w_Pe7jrTCWlkzw-YV4_xstLB_LgVBT1LoEb01MvjpwxARSoWRq9gw32fJWl8ViIL_Oh4WvcP7fQMl66e69QkgFwCN_SQd_nBS-jQOGybp1E3yqDmW7XaXTLVlEo9yBxGwnIQ3xPiBarYlMH2bA"],"sku":"KP-DRY-MAMRA-250","brand":{"@type":"Brand","name":"Kongposh"},"offers":{"@type":"Offer","priceCurrency":"INR","price":"890.00","availability":"https://schema.org/InStock"},"aggregateRating":{"@type":"AggregateRating","ratingValue":4.8,"reviewCount":219}}e:[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$1e"}}],["$","$L21",null,{"product":{"id":"prod-mamra-almonds","slug":"kashmiri-mamra-almonds","title":"Kashmiri Mamra Almonds","subtitle":"Rain-fed single-orchard Pulwama kernels rich in natural almond oil.","description":"Unlike commercial flat almonds, indigenous Kashmiri Mamra almonds are small, concave, and carry nearly 50% natural almond oil. Grown without synthetic irrigation in Pulwama highlands and hand-cracked to order each week.","categorySlug":"dry-fruits","giCertified":false,"giRegistry":"Single-Orchard Pulwama Harvest","batchCode":"Orchard #PL-08","origin":"Pulwama Orchards, Kashmir","material":"Raw Unroasted Mamra Kernels","hsnCode":"08021200","gstRate":12,"rating":4.8,"reviewCount":219,"featured":true,"bestseller":true,"images":[{"url":"https://lh3.googleusercontent.com/aida/ALJJyrApG0z94pgU0lwzq_8odE-QUd2V0JQTVzp55TchSGs95Uee1zygoGdfFnI1mY8FRnEbgC1OzkEWs4QNbS-nbCYU6va4zkXS8yAW0DdaW9fxcl6Vicwz2LMo0ZWb5ps7411h15VxRH7bhpAtmiLMdAYogV58YJKj2X_h5nITS6ynIDxs88ch_AQ12GV6R5xxNK6dgtllwfy0BldYT2TmfehXXFUz_4-DipSOIJ72G1vjs97XK-6Bf_shElvKLZc","alt":"Organic Kashmiri Mamra Almonds"},{"url":"https://lh3.googleusercontent.com/aida/ALJJyrCGFob5ShNn5fcwYkx8kOZHk4Op6VXyMv5hUGVIkyZBDbFwnAPGPG0TnQBNuYXZjxyeh-xFjhmBdtBrtbCrMtHkJATvxfPzS_GK7FOAoAF0w_Pe7jrTCWlkzw-YV4_xstLB_LgVBT1LoEb01MvjpwxARSoWRq9gw32fJWl8ViIL_Oh4WvcP7fQMl66e69QkgFwCN_SQd_nBS-jQOGybp1E3yqDmW7XaXTLVlEo9yBxGwnIQ3xPiBarYlMH2bA","alt":"Kashmiri Mamra almonds and Kagzi walnuts"}],"variants":[{"id":"var-mamra-250g","sku":"KP-DRY-MAMRA-250","label":"250g","weightGrams":250,"pricePaise":89000,"mrpPaise":99000,"stock":64,"attributes":{"Weight":"250 Grams"}},{"id":"var-mamra-500g","sku":"KP-DRY-MAMRA-500","label":"500g","weightGrams":500,"pricePaise":168000,"mrpPaise":189000,"stock":37,"attributes":{"Weight":"500 Grams"}},{"id":"var-mamra-1kg","sku":"KP-DRY-MAMRA-1000","label":"1kg","weightGrams":1000,"pricePaise":320000,"mrpPaise":365000,"stock":19,"attributes":{"Weight":"1 Kilogram"}}],"authenticityNotes":["Cold-pressed oil yield above 47% — visibly sweet and buttery when soaked overnight.","Vacuum-sealed in food-grade kraft pouches within 48 hours of shelling."],"reviews":[{"id":"rev-4","author":"Vikramaditya Rao","city":"Hyderabad","rating":5,"title":"So crunchy and sweet","body":"Once you soak real Kashmiri Mamra almonds, you cannot go back to store-bought California ones.","verified":true,"date":"2026-11-12"}]}}]]
+11:null
+18:[["$","title","0",{"children":"Kashmiri Mamra Almonds | Kongposh Kashmir"}],["$","meta","1",{"name":"description","content":"Rain-fed single-orchard Pulwama kernels rich in natural almond oil."}],["$","meta","2",{"name":"keywords","content":"Kashmiri saffron,Pampore Mongra saffron,Kani Pashmina,Kashmiri Mamra almonds,Kashmir walnut woodcraft,GI certified Kashmiri products"}],["$","meta","3",{"property":"og:title","content":"Kashmiri Mamra Almonds | Kongposh"}],["$","meta","4",{"property":"og:description","content":"Rain-fed single-orchard Pulwama kernels rich in natural almond oil."}],["$","meta","5",{"property":"og:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrApG0z94pgU0lwzq_8odE-QUd2V0JQTVzp55TchSGs95Uee1zygoGdfFnI1mY8FRnEbgC1OzkEWs4QNbS-nbCYU6va4zkXS8yAW0DdaW9fxcl6Vicwz2LMo0ZWb5ps7411h15VxRH7bhpAtmiLMdAYogV58YJKj2X_h5nITS6ynIDxs88ch_AQ12GV6R5xxNK6dgtllwfy0BldYT2TmfehXXFUz_4-DipSOIJ72G1vjs97XK-6Bf_shElvKLZc"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Kashmiri Mamra Almonds | Kongposh"}],["$","meta","8",{"name":"twitter:description","content":"Rain-fed single-orchard Pulwama kernels rich in natural almond oil."}],["$","meta","9",{"name":"twitter:image","content":"https://lh3.googleusercontent.com/aida/ALJJyrApG0z94pgU0lwzq_8odE-QUd2V0JQTVzp55TchSGs95Uee1zygoGdfFnI1mY8FRnEbgC1OzkEWs4QNbS-nbCYU6va4zkXS8yAW0DdaW9fxcl6Vicwz2LMo0ZWb5ps7411h15VxRH7bhpAtmiLMdAYogV58YJKj2X_h5nITS6ynIDxs88ch_AQ12GV6R5xxNK6dgtllwfy0BldYT2TmfehXXFUz_4-DipSOIJ72G1vjs97XK-6Bf_shElvKLZc"}],["$","link","10",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L22","11",{}]]
+1c:false
+1b:1718
+c:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"
