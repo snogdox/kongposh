@@ -9,6 +9,14 @@ loadEnv();
 
 const db = require('./src/db');
 const {
+  ORDER_STATUSES,
+  sanitizeUser,
+  normalizePhone,
+  buildTimeline,
+  filterProducts,
+  validateAndBuildOrder,
+} = require('./src/shared');
+const {
   hashPassword,
   verifyPassword,
   signSession,
@@ -87,39 +95,6 @@ function parseJsonBody(req) {
   });
 }
 
-function sanitizeUser(user) {
-  if (!user) return null;
-  const { passwordHash, ...safe } = user;
-  return safe;
-}
-
-function normalizePhone(phone) {
-  if (!phone) return '';
-  const cleaned = String(phone).replace(/[\s\-().]/g, '');
-  if (/^\d{10}$/.test(cleaned)) return `+91${cleaned}`;
-  return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
-}
-
-function buildTimeline(status, createdAtStr) {
-  const stages = [
-    { key: 'Confirmed', label: 'Order Confirmed & Sealed' },
-    { key: 'GI Inspected', label: 'Pampore / Srinagar GI Batch Inspection' },
-    { key: 'Dispatched', label: 'Insured Air Courier Dispatch' },
-    { key: 'Out for Delivery', label: 'Out for Delivery' },
-    { key: 'Delivered', label: 'Delivered to Patron' },
-  ];
-  const currentIdx = Math.max(
-    0,
-    stages.findIndex((s) => s.key.toLowerCase() === String(status).toLowerCase())
-  );
-  return stages.map((stage, idx) => ({
-    ...stage,
-    completed: idx <= currentIdx,
-    current: idx === currentIdx,
-    timestamp: idx === 0 ? createdAtStr : null,
-  }));
-}
-
 function isCrossSiteHttps(req) {
   const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
   const isHttps = proto === 'https' || Boolean(req.socket && req.socket.encrypted);
@@ -169,20 +144,7 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && pathname === '/api/products') {
       const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
       const category = (reqUrl.searchParams.get('category') || 'all').trim().toLowerCase();
-
-      let items = await db.getProducts();
-      if (category && category !== 'all') {
-        items = items.filter((p) => p.category.toLowerCase() === category);
-      }
-      if (q) {
-        items = items.filter(
-          (p) =>
-            p.title.toLowerCase().includes(q) ||
-            p.subtitle.toLowerCase().includes(q) ||
-            p.categoryLabel.toLowerCase().includes(q) ||
-            p.origin.toLowerCase().includes(q)
-        );
-      }
+      const items = filterProducts(await db.getProducts(), { q, category });
       return sendJson(res, 200, { products: items, database: db.getDatabaseMode() });
     }
 
@@ -203,89 +165,14 @@ const server = http.createServer(async (req, res) => {
     // =========================================================================
     if (method === 'POST' && pathname === '/api/orders') {
       const body = await parseJsonBody(req);
-      const { customer, items, paymentMethod } = body;
-
-      if (!customer || !customer.name || !customer.phone || !customer.address || !customer.city || !customer.pin) {
-        return sendJson(res, 400, {
-          error: 'Complete shipping details (name, phone, address, city, 6-digit PIN) are required.',
-        });
-      }
-      if (!/^\d{6}$/.test(String(customer.pin).trim())) {
-        return sendJson(res, 400, { error: 'Please enter a valid 6-digit Indian PIN code.' });
-      }
-      if (!Array.isArray(items) || items.length === 0) {
-        return sendJson(res, 400, { error: 'Your shopping bag is empty.' });
-      }
-
       const products = await db.getProducts();
-      const verifiedItems = [];
-      let subtotal = 0;
-      let totalGstIncluded = 0;
-
-      for (const reqItem of items) {
-        const product = products.find((p) => p.id === reqItem.productId);
-        if (!product) {
-          return sendJson(res, 400, { error: `Unknown product: ${reqItem.productId}` });
-        }
-        const variant = product.variants.find((v) => v.label === reqItem.variant) || product.variants[0];
-        const qty = Math.max(1, Math.min(20, parseInt(reqItem.qty, 10) || 1));
-
-        if (product.stock < qty) {
-          return sendJson(res, 400, {
-            error: `Insufficient stock for ${product.title}. Only ${product.stock} remaining.`,
-          });
-        }
-
-        const lineTotal = variant.price * qty;
-        const gstRate = product.gstRate || 5;
-        const gstPart = Math.round(lineTotal - lineTotal / (1 + gstRate / 100));
-
-        subtotal += lineTotal;
-        totalGstIncluded += gstPart;
-
-        verifiedItems.push({
-          productId: product.id,
-          title: product.title,
-          variant: variant.label,
-          unitPrice: variant.price,
-          qty,
-          lineTotal,
-          gstRate,
-          image: product.image,
-        });
+      const session = getSessionFromRequest(req);
+      const built = validateAndBuildOrder(body, products, session ? session.userId : null);
+      if (built.error) {
+        return sendJson(res, built.status, { error: built.error });
       }
 
-      const session = getSessionFromRequest(req);
-      const orderId = `KPG-2026-${crypto.randomInt(1000, 9999)}`;
-      const now = new Date();
-      const formattedDate = now.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-
-      const createdOrder = await db.createOrder({
-        orderId,
-        userId: session ? session.userId : null,
-        date: formattedDate,
-        createdAt: now.toISOString(),
-        customer: {
-          name: String(customer.name).trim(),
-          phone: normalizePhone(customer.phone),
-          address: String(customer.address).trim(),
-          city: String(customer.city).trim(),
-          pin: String(customer.pin).trim(),
-          gstin: customer.gstin ? String(customer.gstin).trim().toUpperCase() : '',
-        },
-        paymentMethod: paymentMethod || 'Cash on Delivery (COD)',
-        items: verifiedItems,
-        subtotal,
-        shipping: 0,
-        gstIncluded: totalGstIncluded,
-        total: subtotal,
-        status: 'Confirmed',
-      });
-
+      const createdOrder = await db.createOrder(built.order);
       return sendJson(res, 201, {
         success: true,
         order: {
@@ -457,8 +344,7 @@ const server = http.createServer(async (req, res) => {
       if (method === 'PATCH' && pathname.match(/^\/api\/admin\/orders\/[^/]+\/status$/)) {
         const orderId = decodeURIComponent(pathname.split('/')[4]);
         const { status } = await parseJsonBody(req);
-        const allowed = ['Confirmed', 'GI Inspected', 'Dispatched', 'Out for Delivery', 'Delivered', 'Cancelled'];
-        if (!allowed.includes(status)) {
+        if (!ORDER_STATUSES.includes(status)) {
           return sendJson(res, 400, { error: 'Invalid status value.' });
         }
 

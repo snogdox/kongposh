@@ -69,6 +69,8 @@ CREATE TABLE IF NOT EXISTS public.kongposh_orders (
 
 CREATE INDEX IF NOT EXISTS idx_kongposh_orders_user_id ON public.kongposh_orders (user_id);
 CREATE INDEX IF NOT EXISTS idx_kongposh_orders_created_at ON public.kongposh_orders (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_kongposh_orders_upper_id ON public.kongposh_orders (UPPER(order_id));
+CREATE INDEX IF NOT EXISTS idx_kongposh_batches_upper_code ON public.kongposh_batches (UPPER(code));
 
 -- 5. ROW LEVEL SECURITY (RLS)
 ALTER TABLE public.kongposh_products ENABLE ROW LEVEL SECURITY;
@@ -88,74 +90,105 @@ CREATE POLICY "Public read batches" ON public.kongposh_batches
 -- Note: kongposh_users and kongposh_orders are accessed securely via your Node.js server
 -- using SUPABASE_SERVICE_ROLE_KEY (never exposed to browser clients).
 
--- 6. SEED INITIAL KONGPOSH HERITAGE CATALOG & GI BATCHES
+-- 6. SEED INITIAL KONGPOSH ROYAL CATALOG & GI BATCHES
 INSERT INTO public.kongposh_products (
   id, category, category_label, badge, title, subtitle, origin, description, image, gst_rate, stock, variants, default_variant
 ) VALUES
 (
-  'saffron-mongra',
+  'grand-saffron-reserve',
   'saffron',
-  'Pampore Saffron',
-  'GI Certified • Batch #PK-24',
-  'Grade A1 Pampore Mongra Saffron',
-  'Pure crimson stigmas, ISO 3632 crocin-verified, hand-harvested in Pampore.',
+  'Saffron & Spices',
+  'Royal Reserve',
+  'Grand Saffron Reserve',
+  '5g Pampore Mongra Grade A1',
   'Pampore Karewa Highlands, Kashmir (GI Tag #214)',
-  'Harvested at dawn during the brief October bloom in Pampore. Only the deep crimson top stigmas (Mongra) are separated, lab-verified for high crocin (>260 coloring strength), picrocrocin, and safranal aroma.',
-  'https://images.unsplash.com/photo-1564057779901-11451bfca03b?auto=format&fit=crop&w=1080&q=85',
+  'Deep crimson hand-plucked stigmas sealed in a royal brass and sapphire-enamel coffer.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrBOvOek2yFMugIrv5cTfeprflyVfNbEs29KSkZDIbgQN_zeto4gxM0ht7lzoYhT4oLzFn7M5oNDmz2FOHdtgBfeVF-lv_7NAqXN0TcNJSufG6uAxM18dbj0ymVk4Op49TOn6E3uqtcSBx_4ZwuI4oXC9ImzjkJ9RzrgQzTNUq1cZhbECO3tG4BxFU5kR0mWwMGMaCMVtn546tfCrktnV2YqyGgNTIxSNJH8HbaVSynPosbonDgR6t-QfSBTvT6uPA',
   5,
-  48,
-  '[{"label":"1g","price":760},{"label":"2g","price":1450},{"label":"5g","price":3490}]'::jsonb,
-  '2g'
+  42,
+  '[{"label":"5g Reserve Tin","price":2450}]'::jsonb,
+  '5g Reserve Tin'
 ),
 (
   'kani-pashmina',
-  'pashmina',
-  'Kani & Pashmina',
-  'GI Handloom',
-  'Hand-Spun Kani Pashmina Stole',
-  'Hand-spun Changthangi cashmere woven with wooden Kani bobbins in Srinagar.',
+  'textiles',
+  'Pashmina & Stoles',
+  'Heirloom Weave',
+  'Kani Pashmina',
+  'Pure Changthangi Cashmere',
   'Kanihama & Srinagar Karkhanas, Kashmir',
-  'Crafted from 14-micron Ladakhi Changthangi underfleece, spun by hand on a traditional yinder wheel and woven thread-by-thread using miniature wooden spools (kanis) over 4 months.',
-  'https://upload.wikimedia.org/wikipedia/commons/2/27/Embroidered-pashmina-shawl.jpg',
+  'Loom-woven with wooden kani bobbins in jewel-toned sapphire, crimson, and saffron paisley.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrBwQYWQzTBseP2g0502PGHHIcuALpr3807gPtG8EX6MXfK0UQMFjxQj2OuJ3q7B_hZks6Z6iKZlA0uhPMnx0uATl4ng4q1zJ0UkP2Vb7B5Gt1cdwh_-k0LVTaUhQXI5Upb35KV_kzlHhImJIxE8Mo_3BATuIq77tXg3ufst9HdWchht4MPJqSiua-IAWXwijr5odglT95jmgzRGARp7YENXbAznsZE2JPBMctvZQ7GBNGv4j26nQtWKQInMUVU',
   5,
   9,
-  '[{"label":"200×70 cm","price":18500}]'::jsonb,
+  '[{"label":"200×70 cm","price":18900}]'::jsonb,
   '200×70 cm'
 ),
 (
-  'mamra-almonds',
-  'dryfruits',
-  'Kashmiri Mamra & Walnuts',
-  'Single-Orchard',
-  'Kashmiri Mamra Almonds',
-  'Unbleached, oil-rich heirloom kernels from rain-fed Pulwama orchards.',
-  'Pulwama & Shopian Orchards, Kashmir',
-  'Naturally sweet, nutrient-dense Mamra kernels containing up to 45% natural almond oil. Sun-dried without bleaching or chemical polishing.',
-  'https://images.unsplash.com/photo-1608797178974-15b35a64ede9?auto=format&fit=crop&w=900&q=85',
+  'shahi-saffron-kahwa',
+  'teas',
+  'Kahwa & Honey',
+  'GI Certified',
+  'Shahi Saffron Kahwa',
+  '150g Copper Caddy (40 Cups)',
+  'Pampore & Srinagar Tea Atelier, Kashmir',
+  'Whole green tea leaves blended with Pampore saffron, crushed cardamom, and Damascus rose petals.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrDWHmosCisJl53BPCD-5vwFDv7hsnHVyVUGYlO0eJtmOfBBAln7vYzbV-kqFU-gmHYmcBaSLj3urMj3yhyzU4jVxtQywA_jka3vhPZMvRe_xKL6GphIjoCfDA0XZvKzIgs7z8xvMV96SaKS8kB5h_IYaSNUPjhuN4W4Urx77szT7HB6nRcA9NXY-g0jC5m5qTZwH_qaoEBl6IGgcYFC2Ju9y5vdzuzDMFH0NA52YmHXmczrR23RV7x58Q',
   5,
-  64,
-  '[{"label":"250g","price":890},{"label":"500g","price":1680}]'::jsonb,
-  '250g'
+  56,
+  '[{"label":"150g Caddy","price":890}]'::jsonb,
+  '150g Caddy'
 ),
 (
-  'walnut-tray',
-  'woodwork',
-  'Walnut Woodwork',
-  'GI Walnut Craft',
-  'Chinar-Carved Walnut Tray',
-  'Seasoned Kashmir walnut, hand-chiseled in Srinagar.',
-  'Srinagar Heritage Guild, Kashmir',
-  'Carved from naturally seasoned Juglans regia walnut heartwood featuring traditional deep-relief Chinar leaf motifs, finished with natural beeswax.',
-  'https://upload.wikimedia.org/wikipedia/commons/4/42/Walnut_wood_carving.jpg',
+  'chinar-lacquer-vase',
+  'crafts',
+  'Royal Crafts',
+  'Artisan Guild',
+  'Chinar Lacquer Vase',
+  '10-Inch 24k Gold Leaf Finish',
+  'Srinagar Naqqash Atelier, Kashmir',
+  'Hand-painted by master naqqash artisans in vibrant sapphire, emerald, and crimson motifs.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrDDo5U-79S_W8Se9k4yTYkOL1aFen5ucih7vEoYpkC_hVmP56HcUs2tf76uQr658PdCrwv6gizXR4TuGwUq5VlIZrotwV3ELkwiG8Uh9jA5qNRk-w_4_-3FwYmWHKcrwoVnCSwKuw65lWDnHfjIfEPnVZWIJEH0O2ewa2-urBNLERDUI_iwchYWcmndJHbPrSSt_eTbXefYfB-VsBAUS1XYJMJIjbodUSMK4qp5U5B_NnuaPy_J9ff2vrSOjbKpDg',
   12,
-  15,
-  '[{"label":"14×10 in","price":4200}]'::jsonb,
-  '14×10 in'
+  14,
+  '[{"label":"10-Inch","price":4600}]'::jsonb,
+  '10-Inch'
+),
+(
+  'saffron-acacia-honey',
+  'teas',
+  'Kahwa & Honey',
+  'Pure Harvest',
+  'Saffron Acacia Honey',
+  '350g Faceted Crystal Jar',
+  'Pulwama & Himalayan Foothills, Kashmir',
+  'Raw Himalayan white acacia nectar steeped with whole Mongra saffron threads for 30 days.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrCLKl1wO4uB0mklnnL2ZTLhrBjj_u51tgCpgchiGqaQsI63sWuy8UrdyOD33NMrZ48r4peQc96m2qBC-zBCWfa0hlAxBs7MYDYdQghrOf0KKX9TOTDW5LRvThAxsRuy8pzLP4KQZ4Ekp_OTWJjStx72Uln4FReyX_K8iVL1dVgoNuLG5robX4l6AduOrpMvuzDAM97_-j5zdVCeLjF49gSpt44VMXFH6MEak7hMUjUH9piwbYZXIKQoTUds',
+  5,
+  38,
+  '[{"label":"350g Jar","price":1250}]'::jsonb,
+  '350g Jar'
+),
+(
+  'walnut-brass-coffer',
+  'crafts',
+  'Royal Crafts',
+  'Festive Coffer',
+  'Walnut Brass Coffer',
+  '500g Mamra Almonds & Walnuts',
+  'Srinagar & Pulwama Heritage Guild, Kashmir',
+  'Hand-carved Kashmiri walnut wood box lined with crimson velvet and filled with orchard harvests.',
+  'https://lh3.googleusercontent.com/aida/ALJJyrAUOZ8-qM80o6v3HTBuqZTlzVzegsi3031olPmwJYPNOlfPwysmzV7yQ2iM4wSh6rvkhNB7j7fiq_VGpB-oKXc3P-Z2_5jz48_ANTHejZPRtj7wJ4rwUPBDJmINAu56Ff8du4hdubwDZfoXnH7cePOG80OK5l2pIIUpZ_oszKJy4pK_XKOxLPcC6V2hCEIVaHXtDD4fE47pZ4VxXiv45-YO0jPhJ0q_14IABOKuN1Dzjd5EWeWZXChQqO8',
+  12,
+  24,
+  '[{"label":"500g Coffer","price":3850}]'::jsonb,
+  '500g Coffer'
 )
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.kongposh_batches (code, product, origin, harvest, lab_report, verified) VALUES
-('PK-24', 'Grade A1 Pampore Mongra Saffron', 'Pampore Karewa, Pulwama (GI Tag #214)', 'Autumn 2026', 'ISO 3632 Grade I • Crocin: 268 • Picrocrocin: 96 • Safranal: 41', TRUE),
+('KP-2026-PMP09', 'Grand Saffron Reserve', 'Pampore Karewa, Pulwama (GI Tag #214)', 'Autumn 2026', 'ISO 3632 Grade I • Crocin: 268 • Picrocrocin: 96 • Safranal: 41', TRUE),
+('PK-24', 'Grand Saffron Reserve', 'Pampore Karewa, Pulwama (GI Tag #214)', 'Autumn 2026', 'ISO 3632 Grade I • Crocin: 268 • Picrocrocin: 96 • Safranal: 41', TRUE),
 ('KP-24', 'Pampore Saffron Reserve', 'Lethpora, Pampore (GI Tag #214)', 'Autumn 2026', 'ISO 3632 Grade I • Crocin: 264', TRUE),
-('KP-SHAWL-09', 'Hand-Spun Kani Pashmina Stole', 'Kanihama Craft Guild, Srinagar (GI #119)', 'Winter Loom Batch 2026', '100% Pure Changthangi Cashmere • 14.2 Micron Certified', TRUE)
+('KP-SHAWL-09', 'Kani Pashmina', 'Kanihama Craft Guild, Srinagar (GI #119)', 'Winter Loom Batch 2026', '100% Pure Changthangi Cashmere • 14.2 Micron Certified', TRUE)
 ON CONFLICT (code) DO NOTHING;

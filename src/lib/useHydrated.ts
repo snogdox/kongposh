@@ -1,4 +1,4 @@
-"use client";
+4use client";
 
 import { useSyncExternalStore } from "react";
 
@@ -14,3 +14,4 @@ export function useHydrated(): boolean {
     () => false
   );
 }
+78

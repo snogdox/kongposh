@@ -32,34 +32,34 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <header class="bg-walnut-deep text-on-walnut-deep border-b border-secondary/40 px-6 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <a href="/" class="font-display text-2xl tracking-widest uppercase font-semibold">KONGPOSH</a>
-      <span class="text-xs uppercase tracking-widest border border-secondary px-2 py-0.5 text-secondary">Atelier Admin</span>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col overflow-x-hidden">
+  <header class="bg-walnut-deep text-on-walnut-deep border-b border-secondary/40 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <a href="/" class="font-display text-xl sm:text-2xl tracking-widest uppercase font-semibold">KONGPOSH</a>
+      <span class="text-[10px] sm:text-xs uppercase tracking-widest border border-secondary px-2 py-0.5 text-secondary">Atelier Admin</span>
     </div>
-    <div class="flex items-center gap-4 text-sm">
-      <a href="/" class="hover:underline">View Storefront →</a>
-      <button id="btn-admin-logout" onclick="adminLogout()" class="hidden text-xs uppercase tracking-wider border border-on-walnut-deep/30 px-3 py-1 hover:border-secondary">Sign Out</button>
+    <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+      <a href="/" class="hover:underline">Storefront &rarr;</a>
+      <button id="btn-admin-logout" onclick="adminLogout()" class="hidden text-xs uppercase tracking-wider border border-on-walnut-deep/30 px-3 py-1.5 hover:border-secondary">Sign Out</button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto p-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
     <!-- Login Gate -->
-    <section id="admin-login-box" class="max-w-md mx-auto mt-12 bg-surface-container border border-outline p-6">
+    <section id="admin-login-box" class="max-w-md mx-auto mt-8 sm:mt-12 bg-surface-container border border-outline p-5 sm:p-6">
       <h1 class="font-display text-3xl mb-1">Atelier Sign In</h1>
       <p class="text-xs text-on-surface-variant mb-5">Manage Pampore &amp; Srinagar orders, stock, and dispatches.</p>
       <div id="login-err" class="hidden mb-4 p-3 bg-red-100 text-red-900 text-xs border border-red-300"></div>
       <form onsubmit="handleAdminLogin(event)" class="flex flex-col gap-3">
         <div>
           <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Admin Email</label>
-          <input id="adm-email" type="email" value="admin@kongposh.in" required class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+          <input id="adm-email" type="email" value="admin@kongposh.in" required class="w-full px-3 py-2.5 bg-surface border border-outline text-sm" />
         </div>
         <div>
           <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Password</label>
-          <input id="adm-pass" type="password" value="kongposh2026!" required class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+          <input id="adm-pass" type="password" placeholder="Enter admin password" required class="w-full px-3 py-2.5 bg-surface border border-outline text-sm" />
         </div>
-        <button type="submit" class="mt-2 py-2.5 bg-primary text-on-primary text-xs uppercase tracking-widest font-semibold hover:bg-walnut-deep transition-colors">
+        <button type="submit" class="mt-2 py-3 bg-primary text-on-primary text-xs uppercase tracking-widest font-semibold hover:bg-walnut-deep transition-colors">
           Enter Atelier Dashboard
         </button>
       </form>
@@ -106,15 +106,11 @@
 
   <script>
     const STATUS_OPTIONS = ['Confirmed', 'GI Inspected', 'Dispatched', 'Out for Delivery', 'Delivered', 'Cancelled'];
-    const RENDER_BACKEND_URL = 'https://kongposh.onrender.com';
+    const FALLBACK_WORKER_URL = 'https://kongposh-storefront.snogdox.workers.dev';
     const API_BASE =
-      typeof window !== 'undefined' &&
-      window.location.protocol.startsWith('http') &&
-      (window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1' ||
-        window.location.hostname.endsWith('.onrender.com'))
+      typeof window !== 'undefined' && window.location.protocol.startsWith('http')
         ? ''
-        : RENDER_BACKEND_URL;
+        : FALLBACK_WORKER_URL;
 
     function apiFetch(path, options = {}) {
       return fetch(`${API_BASE}${path}`, {
