@@ -160,12 +160,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
           </button>
 
-          <a href="#top" onclick="filterCategory('all')" class="flex items-center gap-2 sm:gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-gold rounded min-w-0">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded bg-light-primary flex items-center justify-center border border-saffron-gold shrink-0">
-              <span class="material-symbols-outlined text-saffron-gold text-[20px] sm:text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">crown</span>
+          <a href="#top" onclick="filterCategory('all')" class="flex items-center gap-1.5 sm:gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-gold rounded min-w-0">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded bg-light-primary flex items-center justify-center border border-saffron-gold shrink-0">
+              <span class="material-symbols-outlined text-saffron-gold text-[18px] sm:text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">crown</span>
             </div>
             <div class="flex flex-col min-w-0">
-              <span class="font-headline text-[18px] sm:text-headline-sm text-light-primary font-bold leading-none whitespace-nowrap">Kong Posh</span>
+              <span class="font-headline text-[16px] sm:text-headline-sm text-light-primary font-bold leading-none whitespace-nowrap">Kong Posh</span>
               <span class="font-label text-[10px] sm:text-label-sm text-rose-copper tracking-widest uppercase truncate hidden sm:block">Kashmir Royal Atelier</span>
             </div>
           </a>
@@ -181,25 +181,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <!-- Header Actions -->
-        <div class="flex items-center gap-2 sm:gap-gutter-sm shrink-0">
-          <button type="button" onclick="openAccountModal()" aria-label="Patron account and orders" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:border-light-primary transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
-            <span id="header-account-label" class="font-label text-label-sm max-w-[90px] truncate">Account</span>
-          </button>
-
-          <button type="button" id="wishlist-header-btn" onclick="openConciergeModal('wishlist')" aria-label="Saved items" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-secondary hover:text-light-secondary transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]">favorite</span>
-            <span id="wishlist-count-badge" data-component-id="badge-wishlist-count" data-component-type="badge" data-component-variant="numeric" role="status" hidden class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-plum-velvet text-light-on-primary tabular-nums">
-              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button type="button" id="wishlist-header-btn" onclick="openConciergeModal('wishlist')" aria-label="Saved items" class="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-secondary hover:text-light-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] sm:text-[19px]">favorite</span>
+            <span id="wishlist-count-badge" data-component-id="badge-wishlist-count" data-component-type="badge" data-component-variant="numeric" role="status" hidden class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-plum-velvet text-light-on-primary text-[10px] font-bold leading-none tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-[10px]">0</span>
             </span>
           </button>
 
-          <button type="button" onclick="openBagDrawer()" data-component-id="button-header-bag" data-component-type="button" data-component-variant="with-icon" class="relative inline-flex items-center justify-center gap-1.5 sm:gap-gutter-sm px-3.5 sm:px-5 py-2 sm:py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-gold whitespace-nowrap">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
-            <span data-design-text-token="label-lg" class="font-label text-label-lg hidden sm:inline">Royal Bag</span>
-            <span id="bag-count-badge" data-component-id="badge-bag-count" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-saffron-gold text-light-tertiary tabular-nums">
-              <span data-design-text-token="label-sm" class="font-label text-label-sm">0</span>
+          <button type="button" onclick="openBagDrawer()" aria-label="Royal shopping bag" data-component-id="button-header-bag" data-component-type="button" data-component-variant="with-icon" class="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-gold">
+            <span class="material-symbols-outlined text-[20px] sm:text-[21px]" aria-hidden="true">shopping_bag</span>
+            <span id="bag-count-badge" data-component-id="badge-bag-count" data-component-type="badge" data-component-variant="numeric" role="status" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#F5B400] text-[#001E52] text-[10px] font-bold leading-none tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-[10px] font-bold">0</span>
             </span>
+          </button>
+
+          <button type="button" onclick="openAccountModal()" aria-label="Login or Sign Up" class="inline-flex items-center justify-center h-8 sm:h-9 px-3 sm:px-4 rounded-[4px] bg-[#F5B400] hover:bg-saffron-gold text-[#001E52] font-label font-bold text-[11px] sm:text-[13px] tracking-normal shadow-sm hover:shadow transition-all duration-state-change whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="header-account-label" class="max-w-[110px] truncate">Login/Sign Up</span>
           </button>
         </div>
       </div>
@@ -929,8 +927,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const el = document.getElementById('header-account-label');
       if (!el) return;
       el.textContent = userProfile && userProfile.name
-        ? String(userProfile.name).trim().split(' ')[0]
-        : 'Account';
+        ? 'Hi, ' + String(userProfile.name).trim().split(' ')[0]
+        : 'Login/Sign Up';
     }
 
     function updateWishlistUI() {
