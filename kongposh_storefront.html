@@ -881,6 +881,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       BAG: 'kongposh_royal_bag_v1',
       ORDERS: 'kongposh_orders_v1',
       USER: 'kongposh_user_v1',
+      GUEST: 'kongposh_guest_v1',
       WISHLIST: 'kongposh_wishlist_v1'
     };
 
@@ -955,7 +956,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         bag = JSON.parse(localStorage.getItem(STORAGE_KEYS.BAG) || '[]');
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
         wishlistIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.WISHLIST) || '[]');
-        userProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || 'null');
+        const cachedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || 'null');
+        userProfile = cachedUser && cachedUser.id ? cachedUser : null;
+        if (!userProfile) localStorage.removeItem(STORAGE_KEYS.USER);
       } catch {
         bag = [];
         orders = [];
@@ -995,6 +998,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               orders = mData.orders;
               localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
             }
+          } else {
+            userProfile = null;
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            updateAccountHeaderLabel();
           }
         }
       } catch {}
@@ -1142,9 +1149,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('bag-drawer-dialog').showModal();
     }
 
-    function openCheckoutDialog() {
+    async function openCheckoutDialog() {
       if (bag.length === 0) return;
       document.getElementById('bag-drawer-dialog').close();
+
+      if (!userProfile || !userProfile.id) {
+        pendingCheckoutAfterAuth = true;
+        openAccountModal('login', 'Please Login or Sign Up to place your Royal Order.');
+        return;
+      }
 
       const formEl = document.getElementById('checkout-form');
       const successEl = document.getElementById('checkout-success');
@@ -1157,13 +1170,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('checkout-item-count').textContent = String(count);
       document.getElementById('checkout-total').textContent = formatINR(total);
 
-      if (userProfile) {
-        if (userProfile.name) document.getElementById('co-name').value = userProfile.name;
-        if (userProfile.email) document.getElementById('co-email').value = userProfile.email;
-        if (userProfile.phone) document.getElementById('co-phone').value = userProfile.phone;
-        if (userProfile.address) document.getElementById('co-address').value = userProfile.address;
-        if (userProfile.city) document.getElementById('co-city').value = userProfile.city;
-        if (userProfile.pin) document.getElementById('co-pin').value = userProfile.pin;
+      let prefill = userProfile && userProfile.id ? userProfile : null;
+      if (!prefill) {
+        try {
+          prefill = JSON.parse(localStorage.getItem(STORAGE_KEYS.GUEST) || 'null');
+        } catch {}
+      }
+      if (prefill) {
+        if (prefill.name) document.getElementById('co-name').value = prefill.name;
+        if (prefill.email) document.getElementById('co-email').value = prefill.email;
+        if (prefill.phone) document.getElementById('co-phone').value = prefill.phone;
+        if (prefill.address) document.getElementById('co-address').value = prefill.address;
+        if (prefill.city) document.getElementById('co-city').value = prefill.city;
+        if (prefill.pin) document.getElementById('co-pin').value = prefill.pin;
       }
 
       document.getElementById('checkout-dialog').showModal();
@@ -1171,6 +1190,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     async function submitOrder(e) {
       e.preventDefault();
+      if (!userProfile || !userProfile.id) {
+        pendingCheckoutAfterAuth = true;
+        document.getElementById('checkout-dialog').close();
+        openAccountModal('login', 'Please Login or Sign Up to complete your Royal Order.');
+        return;
+      }
+
       const name = document.getElementById('co-name').value.trim();
       const email = document.getElementById('co-email').value.trim();
       const phone = document.getElementById('co-phone').value.trim();
@@ -1196,7 +1222,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             items: bag.map(i => ({ productId: i.id, variant: i.variant, qty: i.qty }))
           })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          userProfile = null;
+          localStorage.removeItem(STORAGE_KEYS.USER);
+          updateAccountHeaderLabel();
+          pendingCheckoutAfterAuth = true;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm Royal Order';
+          document.getElementById('checkout-dialog').close();
+          openAccountModal('login', data.error || 'Please Login or Sign Up to confirm your Royal Order.');
+          return;
+        }
         if (!res.ok) {
           alert(data.error || 'Could not place order.');
           submitBtn.disabled = false;
@@ -1204,28 +1241,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
         createdOrder = data.order;
-      } catch {}
-
-      if (!createdOrder) {
-        const total = bag.reduce((s, i) => s + i.price * i.qty, 0);
-        createdOrder = {
-          orderId: 'KPG-2026-' + Math.floor(1000 + Math.random() * 9000),
-          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-          customer: { name, phone, address, city, pin, gstin },
-          paymentMethod,
-          items: bag.map(i => ({ ...i })),
-          total,
-          status: 'Confirmed'
-        };
+      } catch {
+        alert('Network error while placing your order. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm Royal Order';
+        return;
       }
 
       orders.unshift(createdOrder);
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
 
       if (!userProfile || !userProfile.id) {
-        userProfile = { name, email, phone, address, city, pin };
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
-        updateAccountHeaderLabel();
+        localStorage.setItem(
+          STORAGE_KEYS.GUEST,
+          JSON.stringify({ name, email, phone, address, city, pin })
+        );
       }
 
       bag = [];
@@ -1254,21 +1284,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       `;
     }
 
-    async function openAccountModal() {
+    async function openAccountModal(defaultTab = 'login', promptMsg = '') {
       const body = document.getElementById('account-body');
+      const titleEl = document.getElementById('account-title');
       try {
         const meRes = await apiFetch('/api/auth/me');
         if (meRes.ok) {
           const mData = await meRes.json();
           if (mData.authenticated && mData.user) {
             userProfile = mData.user;
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
             updateAccountHeaderLabel();
-            if (Array.isArray(mData.orders)) orders = mData.orders;
+            if (Array.isArray(mData.orders)) {
+              orders = mData.orders;
+              localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+            }
+          } else {
+            userProfile = null;
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            updateAccountHeaderLabel();
           }
         }
       } catch {}
 
-      const profileHtml = userProfile ? `
+      const isSignedIn = Boolean(userProfile && userProfile.id);
+      if (titleEl) titleEl.textContent = isSignedIn ? 'Patron Account' : 'Login / Sign Up';
+
+      const profileHtml = isSignedIn ? `
         <div class="p-4 rounded bg-light-surface-container-low border border-light-outline-variant flex items-start justify-between gap-2">
           <div>
             <div class="flex items-center gap-2">
@@ -1283,23 +1325,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       ` : `
         <div class="p-4 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3">
-          <div class="flex border-b border-light-outline-variant pb-2 gap-5 text-xs uppercase tracking-wider">
-            <button type="button" id="tab-acc-login" onclick="switchAuthTab('login')" class="font-bold text-light-primary border-b-2 border-light-primary pb-1">Sign In</button>
-            <button type="button" id="tab-acc-reg" onclick="switchAuthTab('register')" class="text-light-on-surface-variant pb-1">Create Account</button>
+          <div class="flex border-b border-light-outline-variant pb-2 gap-6 text-xs uppercase tracking-wider">
+            <button type="button" id="tab-acc-login" onclick="switchAuthTab('login')" class="font-bold text-light-primary border-b-2 border-light-primary pb-1">Login</button>
+            <button type="button" id="tab-acc-reg" onclick="switchAuthTab('register')" class="text-light-on-surface-variant pb-1">Sign Up</button>
           </div>
           <div id="acc-auth-err" class="hidden p-2.5 rounded bg-light-error-container text-light-on-error-container text-xs"></div>
           <div id="acc-auth-ok" class="hidden p-2.5 rounded bg-royal-emerald/15 text-royal-emerald text-xs font-bold"></div>
           <form id="form-acc-login" onsubmit="loginPatron(event)" class="flex flex-col gap-2.5">
-            <input id="login-id" type="text" required placeholder="Email or Mobile (+91...)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="login-pw" type="password" required placeholder="Password" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <button type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Sign In</button>
+            <input id="login-id" type="text" autocomplete="username" required placeholder="Email Address or Mobile (+91...)" class="px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <div class="relative">
+              <input id="login-pw" type="password" autocomplete="current-password" required placeholder="Password" class="w-full px-3 py-2.5 pr-14 rounded border border-light-outline-variant bg-light-surface text-sm">
+              <button type="button" onclick="togglePwVisibility('login-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-label text-light-on-surface-variant hover:text-light-primary">Show</button>
+            </div>
+            <button id="btn-login-submit" type="submit" class="py-2.5 rounded bg-[#F5B400] hover:bg-saffron-gold text-[#001E52] font-label font-bold text-label-lg transition-colors">Login</button>
+            <p class="text-center text-xs text-light-on-surface-variant pt-1">
+              New patron? <button type="button" onclick="switchAuthTab('register')" class="font-bold text-light-primary hover:underline">Create an account (Sign Up)</button>
+            </p>
           </form>
           <form id="form-acc-reg" onsubmit="requestRegistrationOtp(event)" class="hidden flex-col gap-2.5">
-            <input id="reg-name" type="text" required placeholder="Full Name *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-email" type="email" required placeholder="Email Address (for verification) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-phone" type="tel" placeholder="Mobile (+91... optional)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-pw" type="password" required minlength="8" placeholder="Password (min 8 chars) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-name" type="text" autocomplete="name" required placeholder="Full Name *" class="px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-email" type="email" autocomplete="email" required placeholder="Email Address (for verification) *" class="px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-phone" type="tel" autocomplete="tel" placeholder="Mobile (+91... optional)" class="px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <div class="relative">
+              <input id="reg-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="Password (min 8 chars) *" class="w-full px-3 py-2.5 pr-14 rounded border border-light-outline-variant bg-light-surface text-sm">
+              <button type="button" onclick="togglePwVisibility('reg-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-label text-light-on-surface-variant hover:text-light-primary">Show</button>
+            </div>
             <button id="btn-send-otp" type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Send Verification Code</button>
+            <p class="text-center text-xs text-light-on-surface-variant pt-1">
+              Already have an account? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-light-primary hover:underline">Login</button>
+            </p>
           </form>
           <form id="form-acc-otp" onsubmit="verifyRegistrationOtp(event)" class="hidden flex-col gap-3">
             <p class="font-body text-body-md text-light-on-surface-variant">
@@ -1338,9 +1392,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-2.5">${ordersHtml}</div>
         </div>
       `;
+      if (!isSignedIn && defaultTab === 'register') {
+        switchAuthTab('register');
+      }
+      if (!isSignedIn && promptMsg) {
+        const okBox = document.getElementById('acc-auth-ok');
+        if (okBox) {
+          okBox.textContent = promptMsg;
+          okBox.classList.remove('hidden');
+        }
+      }
       document.getElementById('account-dialog').showModal();
     }
 
+    function togglePwVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    let pendingCheckoutAfterAuth = false;
     let pendingRegPayload = null;
     let otpResendTimer = null;
 
@@ -1412,25 +1485,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function loginPatron(e) {
       e.preventDefault();
       const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const loginBtn = document.getElementById('btn-login-submit');
       errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
       const identifier = document.getElementById('login-id').value.trim();
       const password = document.getElementById('login-pw').value;
-      const res = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errBox.textContent = data.error || 'Login failed';
-        errBox.classList.remove('hidden');
-        return;
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
       }
-      userProfile = data.user;
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
-      updateAccountHeaderLabel();
-      openAccountModal();
-      showToast(`Signed in as ${userProfile.name}`);
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Invalid email/mobile or password.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        userProfile = data.user;
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
+        updateAccountHeaderLabel();
+        if (pendingCheckoutAfterAuth) {
+          pendingCheckoutAfterAuth = false;
+          document.getElementById('account-dialog').close();
+          openCheckoutDialog();
+          showToast(`Signed in as ${userProfile.name} — Complete your order`);
+          return;
+        }
+        await openAccountModal();
+        showToast(`Signed in as ${userProfile.name}`);
+      } catch {
+        errBox.textContent = 'Network error while signing in. Please try again.';
+        errBox.classList.remove('hidden');
+      } finally {
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Login';
+        }
+      }
     }
 
     async function sendOtpRequest(payload) {
@@ -1449,8 +1546,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
+          if (res.status === 409) {
+            const loginIdEl = document.getElementById('login-id');
+            if (loginIdEl && payload.email) loginIdEl.value = payload.email;
+            switchAuthTab('login');
+            const msgBox = document.getElementById('acc-auth-ok');
+            if (msgBox) {
+              msgBox.textContent = 'An account already exists with this email. Enter your password below to Login.';
+              msgBox.classList.remove('hidden');
+            }
+            setTimeout(() => document.getElementById('login-pw')?.focus(), 50);
+            return false;
+          }
           errBox.textContent = data.error || 'Could not send verification email.';
           errBox.classList.remove('hidden');
           return false;
@@ -1525,6 +1634,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         userProfile = data.user;
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
         updateAccountHeaderLabel();
+        if (pendingCheckoutAfterAuth) {
+          pendingCheckoutAfterAuth = false;
+          document.getElementById('account-dialog').close();
+          openCheckoutDialog();
+          showToast('Email verified — Ready to confirm your Royal Order!');
+          return;
+        }
         openAccountModal();
         showToast('Email verified — Welcome to Kong Posh!');
       } catch {
@@ -1539,7 +1655,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function logoutPatron() {
       await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
       userProfile = null;
+      orders = [];
       localStorage.removeItem(STORAGE_KEYS.USER);
+      localStorage.removeItem(STORAGE_KEYS.ORDERS);
       updateAccountHeaderLabel();
       openAccountModal();
     }
@@ -1667,6 +1785,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           dlg.addEventListener('click', ev => {
             if (ev.target === dlg) dlg.close();
           });
+          if (id === 'account-dialog') {
+            dlg.addEventListener('close', () => {
+              pendingCheckoutAfterAuth = false;
+            });
+          }
         }
       });
     });

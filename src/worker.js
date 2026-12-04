@@ -365,8 +365,8 @@ function getAdapter(env) {
           const clauses = [];
           const params = [];
           if (email) {
-            params.push(email);
-            clauses.push(`email = $${params.length}`);
+            params.push(String(email).trim().toLowerCase());
+            clauses.push(`LOWER(email) = $${params.length}`);
           }
           if (phone) {
             params.push(phone);
@@ -925,12 +925,18 @@ async function handleApiRequest(request, env, url) {
         { 'Retry-After': String(rl.retryAfterSec) }
       );
     }
+    const authUser = await getVerifiedSessionUser(request, env, db);
+    if (!authUser) {
+      return jsonResponse(request, 401, {
+        error: 'Please Login or Sign Up with a verified account before placing an order.',
+        code: 'AUTH_REQUIRED',
+      });
+    }
     const parsed = await readJsonLimited(request);
     if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
     const body = parsed.data;
     const products = await db.getProducts();
-    const authUser = await getVerifiedSessionUser(request, env, db);
-    const built = validateAndBuildOrder(body, products, authUser ? authUser.id : null);
+    const built = validateAndBuildOrder(body, products, authUser.id);
     if (built.error) {
       return jsonResponse(request, built.status, { error: built.error });
     }

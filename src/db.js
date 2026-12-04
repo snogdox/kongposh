@@ -377,8 +377,8 @@ async function findUserByIdentifier({ email, phone, raw }) {
     const clauses = [];
     const params = [];
     if (email) {
-      params.push(email);
-      clauses.push(`email = $${params.length}`);
+      params.push(String(email).trim().toLowerCase());
+      clauses.push(`LOWER(email) = $${params.length}`);
     }
     if (phone) {
       params.push(phone);

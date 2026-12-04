@@ -248,10 +248,22 @@ const server = http.createServer(async (req, res) => {
           isHttps
         );
       }
+      const authUser = await getVerifiedSessionUser(req);
+      if (!authUser) {
+        return sendJson(
+          res,
+          401,
+          {
+            error: 'Please Login or Sign Up with a verified account before placing an order.',
+            code: 'AUTH_REQUIRED',
+          },
+          {},
+          isHttps
+        );
+      }
       const body = await parseJsonBody(req);
       const products = await db.getProducts();
-      const authUser = await getVerifiedSessionUser(req);
-      const built = validateAndBuildOrder(body, products, authUser ? authUser.id : null);
+      const built = validateAndBuildOrder(body, products, authUser.id);
       if (built.error) {
         return sendJson(res, built.status, { error: built.error }, {}, isHttps);
       }
