@@ -10,6 +10,81 @@ const ORDER_STATUSES = [
   'Cancelled',
 ];
 
+const ALLOWED_ORIGINS = new Set([
+  'https://kongposh-storefront.snogdox.workers.dev',
+  'https://kongposh.onrender.com',
+  'https://sarwaraltaf.in',
+  'https://www.sarwaraltaf.in',
+]);
+
+function isTrustedOrigin(origin, reqHost = '') {
+  if (!origin || typeof origin !== 'string') return false;
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (ALLOWED_ORIGINS.has(parsed.origin)) return true;
+  if (
+    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+  ) {
+    return true;
+  }
+  if (reqHost && parsed.host.toLowerCase() === String(reqHost).toLowerCase()) {
+    return true;
+  }
+  return false;
+}
+
+function isCsrfSafeRequest(method, origin, referer, reqHost = '') {
+  const m = String(method || 'GET').toUpperCase();
+  if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return true;
+  if (origin) {
+    return isTrustedOrigin(origin, reqHost);
+  }
+  if (referer) {
+    try {
+      return isTrustedOrigin(new URL(referer).origin, reqHost);
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getSecurityHeaders({ isHttps = true, isHtml = false } = {}) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-site',
+  };
+  if (isHttps) {
+    headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  }
+  if (isHtml) {
+    headers['Content-Security-Policy'] = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' https: data:",
+      "connect-src 'self' https://kongposh-storefront.snogdox.workers.dev https://kongposh.onrender.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; ');
+  } else {
+    headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'";
+  }
+  return headers;
+}
+
 const DEFAULT_PRODUCTS = [
   {
     id: 'grand-saffron-reserve',
@@ -334,7 +409,7 @@ function validateAndBuildOrder(body, products, sessionUserId = null) {
 
   return {
     order: {
-      orderId: `KPG-2026-${crypto.randomInt(1000, 9999)}`,
+      orderId: `KPG-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
       userId: sessionUserId,
       date: formattedDate,
       createdAt: now.toISOString(),
@@ -413,9 +488,77 @@ function parseCookieHeader(cookieHeader) {
   return cookies;
 }
 
-function buildSessionCookie(token, maxAgeSeconds = 30 * 24 * 60 * 60, crossSiteHttps = false) {
-  const sameSite = crossSiteHttps ? 'SameSite=None; Secure' : 'SameSite=Lax';
-  return `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; ${sameSite}; Path=/; Max-Age=${maxAgeSeconds}`;
+function getPasswordFingerprint(passwordHash) {
+  return crypto.createHash('sha256').update(String(passwordHash || '')).digest('hex').slice(0, 8);
+}
+
+function validatePasswordStrength(password, { isAdmin = false } = {}) {
+  const pw = String(password || '');
+  const minLen = isAdmin ? 10 : 8;
+  if (pw.length < minLen) {
+    return `Password must be at least ${minLen} characters.`;
+  }
+  if (pw.length > 128) {
+    return 'Password must be 128 characters or fewer.';
+  }
+  if (isAdmin && (!/[A-Za-z]/.test(pw) || !/[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(pw))) {
+    return 'Admin password must contain both letters and at least one number or symbol.';
+  }
+  return null;
+}
+
+function maskCustomerName(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return 'Patron';
+  return clean
+    .split(/\s+/)
+    .map((part) => (part.length <= 1 ? `${part}*` : `${part[0]}${'*'.repeat(Math.min(4, part.length - 1))}`))
+    .join(' ');
+}
+
+function sanitizeOrderForPublicTrack(order, isOwnerOrAdmin = false) {
+  const timeline = buildTimeline(order.status, order.date);
+  if (isOwnerOrAdmin) {
+    return {
+      orderId: order.orderId,
+      date: order.date,
+      status: order.status,
+      paymentMethod: order.paymentMethod,
+      total: order.total,
+      gstIncluded: order.gstIncluded,
+      items: order.items,
+      customer: {
+        name: order.customer?.name || '',
+        city: order.customer?.city || '',
+        pin: order.customer?.pin || '',
+        gstin: order.customer?.gstin || '',
+      },
+      timeline,
+      masked: false,
+    };
+  }
+  return {
+    orderId: order.orderId,
+    date: order.date,
+    status: order.status,
+    customer: {
+      name: maskCustomerName(order.customer?.name),
+      city: order.customer?.city || '',
+    },
+    timeline,
+    masked: true,
+  };
+}
+
+function buildSessionCookie(
+  token,
+  maxAgeSeconds = 30 * 24 * 60 * 60,
+  crossSiteHttps = false,
+  isHttps = false
+) {
+  const sameSite = crossSiteHttps ? 'SameSite=None' : 'SameSite=Lax';
+  const secureAttr = crossSiteHttps || isHttps ? '; Secure' : '';
+  return `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; ${sameSite}${secureAttr}; Path=/; Max-Age=${maxAgeSeconds}`;
 }
 
 function isValidEmail(email) {
@@ -619,8 +762,12 @@ async function sendOrderConfirmationEmail(env, order) {
 module.exports = {
   COOKIE_NAME,
   ORDER_STATUSES,
+  ALLOWED_ORIGINS,
   DEFAULT_PRODUCTS,
   DEFAULT_BATCHES,
+  isTrustedOrigin,
+  isCsrfSafeRequest,
+  getSecurityHeaders,
   mapProductFromRow,
   mapBatchFromRow,
   mapUserFromRow,
@@ -632,6 +779,9 @@ module.exports = {
   validateAndBuildOrder,
   hashPassword,
   verifyPassword,
+  getPasswordFingerprint,
+  validatePasswordStrength,
+  sanitizeOrderForPublicTrack,
   signSession,
   verifySession,
   parseCookieHeader,

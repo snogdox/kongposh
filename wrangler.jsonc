@@ -1,18 +1,34 @@
 {
-  "name": "kongposh-storefront",
-  "main": "src/worker.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "build": {
-    "command": "npm run build"
-  },
-  "vars": {
-    "RESEND_FROM_EMAIL": "noreply@sarwaraltaf.in",
-    "EMAIL_SENDER_NAME": "Kong Posh Royal Atelier"
-  },
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
-  }
+	"name": "kongposh-storefront",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"build": {
+		"command": "npm run build"
+	},
+	"vars": {
+		"SUPABASE_URL": "https://zpyqminptdjvklblgiwj.supabase.co",
+		"RESEND_FROM_EMAIL": "noreply@sarwaraltaf.in",
+		"EMAIL_SENDER_NAME": "Kong Posh Royal Atelier"
+	},
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/",
+			"/index.html",
+			"/kongposh_storefront.html",
+			"/admin",
+			"/admin.html",
+			"/api/*"
+		]
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "9e779966063e406f81e9fe9dc680974a"
+		}
+	]
 }

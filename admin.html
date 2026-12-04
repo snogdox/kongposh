@@ -101,6 +101,37 @@
         <h2 class="font-display text-2xl border-b border-outline pb-2 mb-4">Atelier Stock Inventory</h2>
         <div id="products-list" class="grid sm:grid-cols-2 gap-4"></div>
       </div>
+
+      <!-- Security & Password Rotation -->
+      <div class="bg-surface-container border border-outline p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline pb-2 mb-4">
+          <div>
+            <h2 class="font-display text-2xl">Security &amp; Admin Password</h2>
+            <p class="text-xs text-on-surface-variant">Rotating your password immediately invalidates all other active admin sessions.</p>
+          </div>
+          <span class="text-[10px] uppercase tracking-widest border border-tertiary px-2 py-0.5 text-tertiary">Session Hardened</span>
+        </div>
+        <div id="pw-change-msg" class="hidden mb-4 p-3 text-xs border"></div>
+        <form onsubmit="handleChangeAdminPassword(event)" class="grid sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Current Password</label>
+            <input id="adm-cur-pw" type="password" required placeholder="Current password" class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">New Password (min 10 chars)</label>
+            <input id="adm-new-pw" type="password" required minlength="10" placeholder="Letters + number/symbol" class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Confirm New Password</label>
+            <input id="adm-cfm-pw" type="password" required minlength="10" placeholder="Repeat new password" class="w-full px-3 py-2 bg-surface border border-outline text-sm" />
+          </div>
+          <div class="sm:col-span-3 flex justify-end pt-1">
+            <button id="btn-pw-save" type="submit" class="px-5 py-2.5 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-widest font-semibold hover:bg-primary transition-colors">
+              Update Admin Password
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
   </main>
 
@@ -121,6 +152,15 @@
 
     function formatINR(n) {
       return '₹' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     async function checkAuthAndLoad() {
@@ -180,18 +220,18 @@
           <div class="bg-surface border border-outline p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <strong class="text-sm tabular-nums">${o.orderId}</strong>
-                <span class="text-xs px-2 py-0.5 bg-surface-container border border-outline">${o.paymentMethod}</span>
-                <span class="text-xs text-on-surface-variant">${o.date}</span>
+                <strong class="text-sm tabular-nums">${escHtml(o.orderId)}</strong>
+                <span class="text-xs px-2 py-0.5 bg-surface-container border border-outline">${escHtml(o.paymentMethod)}</span>
+                <span class="text-xs text-on-surface-variant">${escHtml(o.date)}</span>
               </div>
-              <p class="text-sm font-medium">${o.customer.name} • ${o.customer.phone}</p>
-              <p class="text-xs text-on-surface-variant">${o.customer.address}, ${o.customer.city} - ${o.customer.pin}</p>
-              <p class="text-xs text-tertiary font-medium">${o.items.map(i => `${i.qty}× ${i.title} (${i.variant})`).join(' | ')}</p>
+              <p class="text-sm font-medium">${escHtml(o.customer?.name)} &bull; ${escHtml(o.customer?.phone)}</p>
+              <p class="text-xs text-on-surface-variant">${escHtml(o.customer?.address)}, ${escHtml(o.customer?.city)} - ${escHtml(o.customer?.pin)}</p>
+              <p class="text-xs text-tertiary font-medium">${(o.items || []).map(i => `${escHtml(i.qty)}&times; ${escHtml(i.title)} (${escHtml(i.variant)})`).join(' | ')}</p>
             </div>
             <div class="flex items-center gap-3">
               <span class="font-display text-xl font-semibold tabular-nums">${formatINR(o.total)}</span>
-              <select onchange="updateOrderStatus('${o.orderId}', this.value)" class="px-2.5 py-1.5 bg-surface-container border border-outline text-xs font-semibold">
-                ${STATUS_OPTIONS.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join('')}
+              <select onchange="updateOrderStatus('${escHtml(o.orderId)}', this.value)" class="px-2.5 py-1.5 bg-surface-container border border-outline text-xs font-semibold">
+                ${STATUS_OPTIONS.map(st => `<option value="${escHtml(st)}" ${st === o.status ? 'selected' : ''}>${escHtml(st)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -201,14 +241,14 @@
       const productsList = document.getElementById('products-list');
       productsList.innerHTML = data.products.map(p => `
         <div class="bg-surface border border-outline p-4 flex items-center gap-4">
-          <img src="${p.image}" alt="${p.title}" class="w-16 h-16 object-cover border border-outline" />
+          <img src="${escHtml(p.image)}" alt="${escHtml(p.title)}" class="w-16 h-16 object-cover border border-outline" />
           <div class="flex-1 min-w-0">
-            <span class="text-[10px] uppercase tracking-widest text-tertiary">${p.badge}</span>
-            <h3 class="font-display text-lg font-semibold truncate">${p.title}</h3>
+            <span class="text-[10px] uppercase tracking-widest text-tertiary">${escHtml(p.badge)}</span>
+            <h3 class="font-display text-lg font-semibold truncate">${escHtml(p.title)}</h3>
             <div class="flex items-center gap-2 mt-2">
               <label class="text-xs text-on-surface-variant">Stock:</label>
-              <input id="stock-${p.id}" type="number" min="0" value="${p.stock}" class="w-20 px-2 py-1 bg-surface-container border border-outline text-xs tabular-nums" />
-              <button onclick="updateStock('${p.id}')" class="px-3 py-1 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Save</button>
+              <input id="stock-${escHtml(p.id)}" type="number" min="0" value="${escHtml(p.stock)}" class="w-20 px-2 py-1 bg-surface-container border border-outline text-xs tabular-nums" />
+              <button onclick="updateStock('${escHtml(p.id)}')" class="px-3 py-1 bg-walnut-deep text-on-walnut-deep text-xs uppercase tracking-wider">Save</button>
             </div>
           </div>
         </div>
@@ -216,22 +256,71 @@
     }
 
     async function updateOrderStatus(orderId, status) {
-      await apiFetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+      const res = await apiFetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'Could not update order status.');
+      }
       loadDashboard();
     }
 
     async function updateStock(productId) {
       const val = document.getElementById(`stock-${productId}`).value;
-      await apiFetch(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
+      const res = await apiFetch(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stock: Number(val) }),
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'Could not update stock.');
+      }
       loadDashboard();
+    }
+
+    async function handleChangeAdminPassword(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById('pw-change-msg');
+      const btn = document.getElementById('btn-pw-save');
+      const currentPassword = document.getElementById('adm-cur-pw').value;
+      const newPassword = document.getElementById('adm-new-pw').value;
+      const confirmPassword = document.getElementById('adm-cfm-pw').value;
+
+      msgEl.className = 'hidden mb-4 p-3 text-xs border';
+      if (newPassword !== confirmPassword) {
+        msgEl.textContent = 'New password and confirmation do not match.';
+        msgEl.className = 'mb-4 p-3 text-xs border bg-red-100 text-red-900 border-red-300';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      try {
+        const res = await apiFetch('/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msgEl.textContent = data.error || 'Could not update admin password.';
+          msgEl.className = 'mb-4 p-3 text-xs border bg-red-100 text-red-900 border-red-300';
+          return;
+        }
+        e.target.reset();
+        msgEl.textContent = data.message || 'Admin password updated securely.';
+        msgEl.className = 'mb-4 p-3 text-xs border bg-emerald-100 text-emerald-900 border-emerald-300';
+      } catch {
+        msgEl.textContent = 'Network error while updating password.';
+        msgEl.className = 'mb-4 p-3 text-xs border bg-red-100 text-red-900 border-red-300';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Admin Password';
+      }
     }
 
     async function adminLogout() {

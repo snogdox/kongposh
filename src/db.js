@@ -65,6 +65,7 @@ function getDefaultData() {
     ],
     orders: [],
     emailOtps: [],
+    rateLimits: {},
   };
 }
 
@@ -477,6 +478,123 @@ async function createUser(user) {
   return mapUserFromRow(rows[0]);
 }
 
+async function updateUserPassword(userId, passwordHash) {
+  if (activeMode === 'postgres' && pgPool) {
+    const { rows } = await pgPool.query(
+      'UPDATE public.kongposh_users SET password_hash = $2 WHERE id = $1 RETURNING *',
+      [userId, passwordHash]
+    );
+    return rows[0] ? mapUserFromRow(rows[0]) : null;
+  }
+  if (activeMode !== 'supabase') {
+    const db = readLocalDb();
+    const user = (db.users || []).find((u) => u.id === userId);
+    if (!user) return null;
+    user.passwordHash = passwordHash;
+    writeLocalDb(db);
+    return user;
+  }
+  const rows = await sbRequest(`kongposh_users?id=eq.${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ password_hash: passwordHash }),
+  });
+  return rows[0] ? mapUserFromRow(rows[0]) : null;
+}
+
+async function checkRateLimit(key, maxAttempts, windowMs) {
+  const cleanKey = String(key || '').slice(0, 180);
+  const nextReset = new Date(Date.now() + windowMs).toISOString();
+  try {
+    if (activeMode === 'postgres' && pgPool) {
+      const { rows } = await pgPool.query(
+        `INSERT INTO public.kongposh_rate_limits (key, count, reset_at)
+         VALUES ($1, 1, $2)
+         ON CONFLICT (key) DO UPDATE SET
+           count = CASE WHEN public.kongposh_rate_limits.reset_at <= NOW() THEN 1 ELSE public.kongposh_rate_limits.count + 1 END,
+           reset_at = CASE WHEN public.kongposh_rate_limits.reset_at <= NOW() THEN EXCLUDED.reset_at ELSE public.kongposh_rate_limits.reset_at END
+         RETURNING count, reset_at`,
+        [cleanKey, nextReset]
+      );
+      const rec = rows[0];
+      const count = rec ? rec.count : 1;
+      const resetAtMs = rec ? new Date(rec.reset_at).getTime() : Date.now() + windowMs;
+      if (count > maxAttempts) {
+        return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((resetAtMs - Date.now()) / 1000)) };
+      }
+      return { allowed: true, remaining: Math.max(0, maxAttempts - count) };
+    }
+    if (activeMode !== 'supabase') {
+      const db = readLocalDb();
+      db.rateLimits = db.rateLimits || {};
+      const now = Date.now();
+      const existing = db.rateLimits[cleanKey];
+      if (!existing || existing.resetAt <= now) {
+        db.rateLimits[cleanKey] = { count: 1, resetAt: now + windowMs };
+      } else {
+        existing.count += 1;
+      }
+      // Periodically prune expired entries
+      for (const k of Object.keys(db.rateLimits)) {
+        if (db.rateLimits[k].resetAt <= now) delete db.rateLimits[k];
+      }
+      writeLocalDb(db);
+      const current = db.rateLimits[cleanKey];
+      if (current.count > maxAttempts) {
+        return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((current.resetAt - now) / 1000)) };
+      }
+      return { allowed: true, remaining: Math.max(0, maxAttempts - current.count) };
+    }
+    const rows = await sbRequest(
+      `kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}&select=*&limit=1`
+    );
+    const existing = rows[0];
+    const now = Date.now();
+    if (!existing || new Date(existing.reset_at).getTime() <= now) {
+      await sbRequest('kongposh_rate_limits', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ key: cleanKey, count: 1, reset_at: nextReset }),
+      });
+      return { allowed: true, remaining: Math.max(0, maxAttempts - 1) };
+    }
+    const nextCount = (existing.count || 0) + 1;
+    await sbRequest(`kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ count: nextCount }),
+    });
+    const resetAtMs = new Date(existing.reset_at).getTime();
+    if (nextCount > maxAttempts) {
+      return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((resetAtMs - now) / 1000)) };
+    }
+    return { allowed: true, remaining: Math.max(0, maxAttempts - nextCount) };
+  } catch (err) {
+    console.warn('[KONGPOSH RATE LIMIT WARN]', err.message);
+    return { allowed: true, remaining: maxAttempts };
+  }
+}
+
+async function resetRateLimit(key) {
+  const cleanKey = String(key || '').slice(0, 180);
+  try {
+    if (activeMode === 'postgres' && pgPool) {
+      await pgPool.query('DELETE FROM public.kongposh_rate_limits WHERE key = $1', [cleanKey]);
+      return;
+    }
+    if (activeMode !== 'supabase') {
+      const db = readLocalDb();
+      if (db.rateLimits && db.rateLimits[cleanKey]) {
+        delete db.rateLimits[cleanKey];
+        writeLocalDb(db);
+      }
+      return;
+    }
+    await sbRequest(`kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}`, {
+      method: 'DELETE',
+    });
+  } catch {}
+}
+
 async function saveEmailOtp({ email, codeHash, payload, expiresAt }) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (activeMode === 'postgres' && pgPool) {
@@ -755,6 +873,9 @@ module.exports = {
   findUserByIdentifier,
   getUserById,
   createUser,
+  updateUserPassword,
+  checkRateLimit,
+  resetRateLimit,
   saveEmailOtp,
   getEmailOtp,
   incrementEmailOtpAttempts,

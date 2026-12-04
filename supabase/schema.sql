@@ -61,6 +61,12 @@ CREATE TABLE IF NOT EXISTS public.kongposh_email_otps (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.kongposh_rate_limits (
+  key TEXT PRIMARY KEY,
+  count INT NOT NULL DEFAULT 1,
+  reset_at TIMESTAMPTZ NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_kongposh_users_email ON public.kongposh_users (email);
 CREATE INDEX IF NOT EXISTS idx_kongposh_users_phone ON public.kongposh_users (phone);
 
@@ -91,6 +97,7 @@ ALTER TABLE public.kongposh_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_email_otps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.kongposh_rate_limits ENABLE ROW LEVEL SECURITY;
 
 -- Public read access for products & GI batches
 DROP POLICY IF EXISTS "Public read products" ON public.kongposh_products;

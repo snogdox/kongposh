@@ -23,12 +23,17 @@ function getSessionFromRequest(req) {
   return verifySession(cookies[COOKIE_NAME]);
 }
 
-function makeSessionCookie(token, maxAgeSeconds = 30 * 24 * 60 * 60, crossSiteHttps = false) {
-  return buildSessionCookie(token, maxAgeSeconds, crossSiteHttps);
+function makeSessionCookie(
+  token,
+  maxAgeSeconds = 30 * 24 * 60 * 60,
+  crossSiteHttps = false,
+  isHttps = false
+) {
+  return buildSessionCookie(token, maxAgeSeconds, crossSiteHttps, isHttps);
 }
 
-function clearSessionCookie(crossSiteHttps = false) {
-  return buildSessionCookie('', 0, crossSiteHttps);
+function clearSessionCookie(crossSiteHttps = false, isHttps = false) {
+  return buildSessionCookie('', 0, crossSiteHttps, isHttps);
 }
 
 module.exports = {

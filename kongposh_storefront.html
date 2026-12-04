@@ -906,6 +906,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
 
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
       const textEl = document.getElementById('toast-text');
@@ -1112,13 +1121,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const row = document.createElement('div');
         row.className = 'flex items-center gap-gutter-md p-3 rounded border border-light-outline-variant bg-light-surface-container-low';
         row.innerHTML = `
-          <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-cover rounded shrink-0">
+          <img src="${escHtml(item.image)}" alt="${escHtml(item.title)}" class="w-16 h-16 object-cover rounded shrink-0">
           <div class="flex-1 min-w-0">
-            <h3 class="font-headline text-title-md text-light-primary truncate">${item.title}</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">${formatINR(item.price)} &middot; ${item.variant}</p>
+            <h3 class="font-headline text-title-md text-light-primary truncate">${escHtml(item.title)}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">${formatINR(item.price)} &middot; ${escHtml(item.variant)}</p>
             <div class="flex items-center gap-2 mt-1.5 text-xs">
               <button type="button" onclick="updateBagQty(${idx}, -1)" class="w-6 h-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center">-</button>
-              <span class="tabular-nums font-bold w-4 text-center">${item.qty}</span>
+              <span class="tabular-nums font-bold w-4 text-center">${escHtml(item.qty)}</span>
               <button type="button" onclick="updateBagQty(${idx}, 1)" class="w-6 h-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center">+</button>
             </div>
           </div>
@@ -1232,15 +1241,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       successEl.innerHTML = `
         <div class="py-4 text-center flex flex-col items-center gap-3">
           <span class="inline-flex items-center px-3 py-1 rounded-full bg-royal-emerald text-light-on-primary font-label text-label-sm">Order Confirmed</span>
-          <h3 class="font-headline text-headline-md text-light-primary">Thank You, ${name}</h3>
+          <h3 class="font-headline text-headline-md text-light-primary">Thank You, ${escHtml(name)}</h3>
           <p class="font-body text-body-md text-light-on-surface-variant">Your Royal parcel is scheduled for insured dispatch within 48 hours.</p>
           <div class="w-full p-4 rounded bg-light-surface-container-low border border-light-outline-variant text-left space-y-2 text-sm">
-            <div class="flex justify-between"><span class="text-light-on-surface-variant">Order ID</span><strong class="font-mono text-light-primary">${createdOrder.orderId}</strong></div>
-            <div class="flex justify-between"><span class="text-light-on-surface-variant">Payment</span><span>${createdOrder.paymentMethod}</span></div>
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Order ID</span><strong class="font-mono text-light-primary">${escHtml(createdOrder.orderId)}</strong></div>
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Payment</span><span>${escHtml(createdOrder.paymentMethod)}</span></div>
             <div class="flex justify-between"><span class="text-light-on-surface-variant">Total</span><strong class="tabular-nums text-light-primary">${formatINR(createdOrder.total)}</strong></div>
           </div>
           <div class="w-full flex gap-3 pt-2">
-            <button type="button" onclick="document.getElementById('checkout-dialog').close(); openConciergeModal('track', '${createdOrder.orderId}');" class="flex-1 py-2.5 rounded border border-light-primary text-light-primary font-label text-label-lg">Track Order</button>
+            <button type="button" onclick="document.getElementById('checkout-dialog').close(); openConciergeModal('track', '${escHtml(createdOrder.orderId)}');" class="flex-1 py-2.5 rounded border border-light-primary text-light-primary font-label text-label-lg">Track Order</button>
             <button type="button" onclick="document.getElementById('checkout-dialog').close();" class="flex-1 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Done</button>
           </div>
         </div>
@@ -1268,8 +1277,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-label text-label-sm uppercase text-royal-emerald">${userProfile.role === 'ADMIN' ? 'Royal Atelier Admin' : 'Royal Patron'}</span>
               ${userProfile.emailVerified ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-royal-emerald/15 text-royal-emerald text-[10px] font-bold uppercase tracking-wider">Verified</span>` : ''}
             </div>
-            <h3 class="font-headline text-headline-md text-light-primary">${userProfile.name}</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">${userProfile.email || userProfile.phone || ''}</p>
+            <h3 class="font-headline text-headline-md text-light-primary">${escHtml(userProfile.name)}</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">${escHtml(userProfile.email || userProfile.phone || '')}</p>
             ${userProfile.role === 'ADMIN' ? `<a href="/admin" class="inline-block mt-2 font-label text-label-sm text-light-secondary underline">Open Atelier Admin &rarr;</a>` : ''}
           </div>
           <button type="button" onclick="logoutPatron()" class="font-label text-label-sm text-light-secondary hover:underline">Sign Out</button>
@@ -1291,7 +1300,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <input id="reg-name" type="text" required placeholder="Full Name *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <input id="reg-email" type="email" required placeholder="Email Address (for verification) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <input id="reg-phone" type="tel" placeholder="Mobile (+91... optional)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-pw" type="password" required minlength="6" placeholder="Password (min 6 chars) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-pw" type="password" required minlength="8" placeholder="Password (min 8 chars) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <button id="btn-send-otp" type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Send Verification Code</button>
           </form>
           <form id="form-acc-otp" onsubmit="verifyRegistrationOtp(event)" class="hidden flex-col gap-3">
@@ -1313,13 +1322,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       ` : orders.map(o => `
         <div class="p-3.5 rounded border border-light-outline-variant bg-light-surface flex flex-col gap-1.5">
           <div class="flex justify-between text-xs">
-            <strong class="font-mono text-light-primary">${o.orderId}</strong>
-            <span class="text-light-on-surface-variant">${o.date}</span>
+            <strong class="font-mono text-light-primary">${escHtml(o.orderId)}</strong>
+            <span class="text-light-on-surface-variant">${escHtml(o.date)}</span>
           </div>
-          <p class="text-xs text-light-on-surface-variant">${o.items.map(i => `${i.qty}× ${i.title}`).join(', ')}</p>
+          <p class="text-xs text-light-on-surface-variant">${(o.items || []).map(i => `${escHtml(i.qty)}&times; ${escHtml(i.title)}`).join(', ')}</p>
           <div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant text-xs">
             <span class="font-bold tabular-nums text-light-primary">${formatINR(o.total)}</span>
-            <button type="button" onclick="document.getElementById('account-dialog').close(); openConciergeModal('track', '${o.orderId}');" class="font-label text-light-secondary hover:underline">Track &rarr;</button>
+            <button type="button" onclick="document.getElementById('account-dialog').close(); openConciergeModal('track', '${escHtml(o.orderId)}');" class="font-label text-light-secondary hover:underline">Track &rarr;</button>
           </div>
         </div>
       `).join('');
@@ -1558,7 +1567,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const timelineHtml = foundOrder && Array.isArray(foundOrder.timeline)
           ? foundOrder.timeline.map(step => `
               <div class="flex items-center justify-between text-xs py-1.5 ${step.completed ? 'text-light-primary font-bold' : 'text-light-on-surface-variant/60'}">
-                <span>${step.label}</span>
+                <span>${escHtml(step.label)}</span>
                 <span>${step.completed ? 'Completed' : 'Pending'}</span>
               </div>
             `).join('')
@@ -1566,22 +1575,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         bodyEl.innerHTML = `
           <div class="flex gap-2">
-            <input id="track-input" type="text" value="${targetId}" placeholder="Order ID (e.g. KPG-2026-1234)" class="flex-1 px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="track-input" type="text" value="${escHtml(targetId)}" placeholder="Order ID (e.g. KPG-2026-A3F91C)" class="flex-1 px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <button type="button" onclick="openConciergeModal('track', document.getElementById('track-input').value.trim())" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm">Track</button>
           </div>
           ${foundOrder ? `
             <div class="p-4 rounded bg-light-surface-container-low border border-light-outline-variant space-y-2.5">
               <div class="flex justify-between border-b border-light-outline-variant pb-2 text-xs">
-                <strong class="font-mono text-light-primary">${foundOrder.orderId}</strong>
-                <span class="uppercase font-bold text-royal-emerald">${foundOrder.status}</span>
+                <strong class="font-mono text-light-primary">${escHtml(foundOrder.orderId)}</strong>
+                <span class="uppercase font-bold text-royal-emerald">${escHtml(foundOrder.status)}</span>
               </div>
               <div class="divide-y divide-light-outline-variant/60">${timelineHtml}</div>
-              <div class="pt-2 border-t border-light-outline-variant text-xs flex justify-between">
-                <span class="text-light-on-surface-variant">${foundOrder.customer.city} (${foundOrder.customer.pin})</span>
-                <strong class="text-light-primary">${formatINR(foundOrder.total)}</strong>
+              <div class="pt-2 border-t border-light-outline-variant text-xs flex justify-between gap-2">
+                ${foundOrder.masked ? `
+                  <span class="text-light-on-surface-variant">Patron: ${escHtml(foundOrder.customer?.name || '')}${foundOrder.customer?.city ? ` &middot; ${escHtml(foundOrder.customer.city)}` : ''}</span>
+                  <span class="text-light-on-surface-variant">Sign in to view invoice</span>
+                ` : `
+                  <span class="text-light-on-surface-variant">${escHtml(foundOrder.customer?.city || '')}${foundOrder.customer?.pin ? ` (${escHtml(foundOrder.customer.pin)})` : ''}</span>
+                  <strong class="text-light-primary">${formatINR(foundOrder.total || 0)}</strong>
+                `}
               </div>
             </div>
-          ` : `<p class="text-xs text-light-on-surface-variant py-4 text-center">${targetId ? `No order found with ID "${targetId}".` : 'Enter your Kong Posh Order ID above to check dispatch status.'}</p>`}
+          ` : `<p class="text-xs text-light-on-surface-variant py-4 text-center">${targetId ? `No order found with ID "${escHtml(targetId)}".` : 'Enter your Kong Posh Order ID above to check dispatch status.'}</p>`}
         `;
       } else if (type === 'gi') {
         titleEl.textContent = 'GI Authenticity Registry';
@@ -1590,7 +1604,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-light-on-surface-variant">Verify the Geographical Indication batch code stamped on your royal box.</p>
           <div class="p-4 rounded bg-light-surface-container-low border border-light-outline-variant space-y-3">
             <div class="flex gap-2">
-              <input id="batch-input" type="text" value="${batchVal}" class="flex-1 px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm uppercase font-mono">
+              <input id="batch-input" type="text" value="${escHtml(batchVal)}" class="flex-1 px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm uppercase font-mono">
               <button type="button" onclick="verifyBatchCode()" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm">Verify</button>
             </div>
             <p id="batch-result" class="text-xs font-bold text-royal-emerald">Checking registry...</p>
@@ -1606,9 +1620,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ? `<p class="py-6 text-center font-body text-body-md text-light-on-surface-variant">Tap the heart icon on any piece in the Royal Collection to save it here.</p>`
           : savedProducts.map(({ index, item }) => `
               <div class="flex items-center gap-3 p-3 rounded border border-light-outline-variant bg-light-surface-container-low">
-                <img src="${item.image}" alt="${item.title}" class="w-14 h-14 object-cover rounded shrink-0">
+                <img src="${escHtml(item.image)}" alt="${escHtml(item.title)}" class="w-14 h-14 object-cover rounded shrink-0">
                 <div class="flex-1 min-w-0">
-                  <h3 class="font-headline text-title-md text-light-primary truncate">${item.title}</h3>
+                  <h3 class="font-headline text-title-md text-light-primary truncate">${escHtml(item.title)}</h3>
                   <span class="font-body text-body-md text-light-on-surface-variant">${formatINR(item.price)}</span>
                 </div>
                 <button type="button" onclick="document.getElementById('concierge-dialog').close(); addToBag(${index});" class="px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm">Add</button>

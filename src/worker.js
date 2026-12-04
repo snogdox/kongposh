@@ -18,10 +18,16 @@ const {
   validateAndBuildOrder,
   hashPassword,
   verifyPassword,
+  getPasswordFingerprint,
+  validatePasswordStrength,
+  sanitizeOrderForPublicTrack,
   signSession,
   verifySession,
   parseCookieHeader,
   buildSessionCookie,
+  isTrustedOrigin,
+  isCsrfSafeRequest,
+  getSecurityHeaders,
   isValidEmail,
   generateEmailOtp,
   hashEmailOtp,
@@ -79,6 +85,11 @@ CREATE TABLE IF NOT EXISTS public.kongposh_email_otps (
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS public.kongposh_rate_limits (
+  key TEXT PRIMARY KEY,
+  count INT NOT NULL DEFAULT 1,
+  reset_at TIMESTAMPTZ NOT NULL
+);
 CREATE TABLE IF NOT EXISTS public.kongposh_orders (
   order_id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES public.kongposh_users(id) ON DELETE SET NULL,
@@ -96,31 +107,66 @@ CREATE TABLE IF NOT EXISTS public.kongposh_orders (
 
 function getCorsHeaders(request) {
   const origin = request.headers.get('origin');
+  const reqHost = new URL(request.url).host;
   const headers = {
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
   };
-  if (origin) {
+  if (origin && isTrustedOrigin(origin, reqHost)) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Access-Control-Allow-Credentials'] = 'true';
-    headers['Vary'] = 'Origin';
-  } else {
-    headers['Access-Control-Allow-Origin'] = '*';
   }
   return headers;
 }
 
 function jsonResponse(request, statusCode, payload, extraHeaders = {}) {
+  const isHttps = new URL(request.url).protocol === 'https:';
   return new Response(JSON.stringify(payload), {
     status: statusCode,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
+      ...getSecurityHeaders({ isHttps, isHtml: false }),
       ...getCorsHeaders(request),
       ...extraHeaders,
     },
   });
+}
+
+function getClientIp(request) {
+  return (
+    request.headers.get('cf-connecting-ip') ||
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    'unknown'
+  );
+}
+
+async function readJsonLimited(request, maxBytes = 65536) {
+  const contentLen = parseInt(request.headers.get('content-length') || '0', 10);
+  if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+    return { error: 'Request payload too large', status: 413 };
+  }
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > maxBytes) {
+    return { error: 'Request payload too large', status: 413 };
+  }
+  if (!raw.trim()) return { data: {} };
+  try {
+    return { data: JSON.parse(raw) };
+  } catch {
+    return { error: 'Invalid JSON payload', status: 400 };
+  }
+}
+
+async function getVerifiedSessionUser(request, env, db) {
+  const session = getSession(request, env);
+  if (!session || !session.userId || !session.pwv) return null;
+  const user = await db.getUserById(session.userId);
+  if (!user || getPasswordFingerprint(user.passwordHash) !== session.pwv) {
+    return null;
+  }
+  return user;
 }
 
 function isCrossSiteHttps(request, url) {
@@ -155,12 +201,15 @@ async function withPgClient(env, fn) {
   if (!connStr) {
     throw new Error('DATABASE_URL is not configured on this Worker.');
   }
-  const cleanUrl = connStr.replace(/([?&])sslmode=[^&]*(&?)/i, (m, p1, p2) => (p2 ? p1 : ''));
   const useHyperdrive = Boolean(env.HYPERDRIVE && env.HYPERDRIVE.connectionString);
-  const client = new Client({
-    connectionString: cleanUrl,
-    ssl: useHyperdrive ? undefined : { rejectUnauthorized: false },
-  });
+  const cleanUrl = useHyperdrive
+    ? connStr
+    : connStr.replace(/([?&])sslmode=[^&]*(&?)/i, (m, p1, p2) => (p2 ? p1 : ''));
+  const client = new Client(
+    useHyperdrive
+      ? { connectionString: cleanUrl }
+      : { connectionString: cleanUrl, ssl: { rejectUnauthorized: false } }
+  );
   await client.connect();
   try {
     return await fn(client);
@@ -246,9 +295,17 @@ async function sbRest(env, restPath, options = {}) {
 }
 
 function getAdapter(env) {
-  const hasPg = Boolean(getDbConnectionString(env));
+  const hasHyperdrive = Boolean(env.HYPERDRIVE && env.HYPERDRIVE.connectionString);
   const hasRest = getSupabaseRestConfig(env).enabled;
-  const mode = hasPg ? 'postgres' : hasRest ? 'supabase' : 'unconfigured';
+  const hasRawPgUrl = Boolean(getDbConnectionString(env));
+  // On deployed Cloudflare Workers, prefer Hyperdrive (Postgres) or Supabase HTTPS REST over raw TCP DATABASE_URL
+  const mode = hasHyperdrive
+    ? 'postgres'
+    : hasRest
+      ? 'supabase'
+      : hasRawPgUrl
+        ? 'postgres'
+        : 'unconfigured';
 
   return {
     mode,
@@ -693,6 +750,103 @@ function getAdapter(env) {
       }
       return null;
     },
+
+    async updateUserPassword(userId, passwordHash) {
+      if (mode === 'postgres') {
+        return withPgClient(env, async (client) => {
+          const { rows } = await client.query(
+            'UPDATE public.kongposh_users SET password_hash = $2 WHERE id = $1 RETURNING *',
+            [userId, passwordHash]
+          );
+          return rows[0] ? mapUserFromRow(rows[0]) : null;
+        });
+      }
+      if (mode === 'supabase') {
+        const rows = await sbRest(
+          env,
+          `kongposh_users?id=eq.${encodeURIComponent(userId)}`,
+          {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ password_hash: passwordHash }),
+          }
+        );
+        return rows[0] ? mapUserFromRow(rows[0]) : null;
+      }
+      return null;
+    },
+
+    async checkRateLimit(key, maxAttempts, windowMs) {
+      const cleanKey = String(key || '').slice(0, 180);
+      const nextReset = new Date(Date.now() + windowMs).toISOString();
+      try {
+        if (mode === 'postgres') {
+          return await withPgClient(env, async (client) => {
+            await ensurePostgresSchemaAndSeed(client);
+            const { rows } = await client.query(
+              `INSERT INTO public.kongposh_rate_limits (key, count, reset_at)
+               VALUES ($1, 1, $2)
+               ON CONFLICT (key) DO UPDATE SET
+                 count = CASE WHEN public.kongposh_rate_limits.reset_at <= NOW() THEN 1 ELSE public.kongposh_rate_limits.count + 1 END,
+                 reset_at = CASE WHEN public.kongposh_rate_limits.reset_at <= NOW() THEN EXCLUDED.reset_at ELSE public.kongposh_rate_limits.reset_at END
+               RETURNING count, reset_at`,
+              [cleanKey, nextReset]
+            );
+            const rec = rows[0];
+            const count = rec ? rec.count : 1;
+            const resetAtMs = rec ? new Date(rec.reset_at).getTime() : Date.now() + windowMs;
+            if (count > maxAttempts) {
+              return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((resetAtMs - Date.now()) / 1000)) };
+            }
+            return { allowed: true, remaining: Math.max(0, maxAttempts - count) };
+          });
+        }
+        if (mode === 'supabase') {
+          const rows = await sbRest(
+            env,
+            `kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}&select=*&limit=1`
+          );
+          const existing = rows[0];
+          const now = Date.now();
+          if (!existing || new Date(existing.reset_at).getTime() <= now) {
+            await sbRest(env, 'kongposh_rate_limits', {
+              method: 'POST',
+              headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+              body: JSON.stringify({ key: cleanKey, count: 1, reset_at: nextReset }),
+            });
+            return { allowed: true, remaining: Math.max(0, maxAttempts - 1) };
+          }
+          const nextCount = (existing.count || 0) + 1;
+          await sbRest(env, `kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ count: nextCount }),
+          });
+          const resetAtMs = new Date(existing.reset_at).getTime();
+          if (nextCount > maxAttempts) {
+            return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((resetAtMs - now) / 1000)) };
+          }
+          return { allowed: true, remaining: Math.max(0, maxAttempts - nextCount) };
+        }
+      } catch (err) {
+        console.warn('[KONGPOSH WORKER RATE LIMIT WARN]', err.message);
+      }
+      return { allowed: true, remaining: maxAttempts };
+    },
+
+    async resetRateLimit(key) {
+      const cleanKey = String(key || '').slice(0, 180);
+      try {
+        if (mode === 'postgres') {
+          await withPgClient(env, async (client) => {
+            await client.query('DELETE FROM public.kongposh_rate_limits WHERE key = $1', [cleanKey]);
+          });
+        } else if (mode === 'supabase') {
+          await sbRest(env, `kongposh_rate_limits?key=eq.${encodeURIComponent(cleanKey)}`, {
+            method: 'DELETE',
+          });
+        }
+      } catch {}
+    },
   };
 }
 
@@ -701,19 +855,43 @@ async function handleApiRequest(request, env, url) {
   const method = request.method.toUpperCase();
   const db = getAdapter(env);
   const secret = getSessionSecret(env);
+  const isHttps = url.protocol === 'https:';
   const crossSite = isCrossSiteHttps(request, url);
+  const clientIp = getClientIp(request);
+
+  if (
+    !isCsrfSafeRequest(
+      method,
+      request.headers.get('origin'),
+      request.headers.get('referer'),
+      url.host
+    )
+  ) {
+    return jsonResponse(request, 403, { error: 'Forbidden: untrusted request origin.' });
+  }
 
   if (method === 'GET' && pathname === '/api/health') {
-    const [products, orders] = await Promise.all([db.getProducts(), db.getAllOrders()]);
-    return jsonResponse(request, 200, {
-      ok: true,
-      service: 'Kongposh Heritage Storefront Worker API',
-      runtime: 'cloudflare-workers',
-      database: db.mode,
-      emailProvider: getEmailProvider(env).provider,
-      productsCount: products.length,
-      ordersCount: orders.length,
-    });
+    try {
+      const [products, orders] = await Promise.all([db.getProducts(), db.getAllOrders()]);
+      return jsonResponse(request, 200, {
+        ok: true,
+        service: 'Kongposh Heritage Storefront Worker API',
+        runtime: 'cloudflare-workers',
+        database: db.mode,
+        emailProvider: getEmailProvider(env).provider,
+        productsCount: products.length,
+        ordersCount: orders.length,
+      });
+    } catch {
+      return jsonResponse(request, 200, {
+        ok: false,
+        service: 'Kongposh Heritage Storefront Worker API',
+        runtime: 'cloudflare-workers',
+        database: 'connection-error',
+        emailProvider: getEmailProvider(env).provider,
+        error: 'Database connection unavailable.',
+      });
+    }
   }
 
   if (method === 'GET' && pathname === '/api/products') {
@@ -738,17 +916,26 @@ async function handleApiRequest(request, env, url) {
   }
 
   if (method === 'POST' && pathname === '/api/orders') {
-    const body = await request.json().catch(() => null);
-    if (!body) return jsonResponse(request, 400, { error: 'Invalid JSON payload' });
+    const rl = await db.checkRateLimit(`order:${clientIp}`, 12, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse(
+        request,
+        429,
+        { error: `Too many order attempts. Please wait ${rl.retryAfterSec}s.` },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+    const body = parsed.data;
     const products = await db.getProducts();
-    const session = getSession(request, env);
-    const built = validateAndBuildOrder(body, products, session ? session.userId : null);
+    const authUser = await getVerifiedSessionUser(request, env, db);
+    const built = validateAndBuildOrder(body, products, authUser ? authUser.id : null);
     if (built.error) {
       return jsonResponse(request, built.status, { error: built.error });
     }
-    if (!built.order.customer.email && session) {
-      const acct = await db.getUserById(session.userId).catch(() => null);
-      if (acct && acct.email) built.order.customer.email = acct.email;
+    if (!built.order.customer.email && authUser && authUser.email) {
+      built.order.customer.email = authUser.email;
     }
     const createdOrder = await db.createOrder(built.order);
     await sendOrderConfirmationEmail(env, createdOrder).catch(() => {});
@@ -762,35 +949,49 @@ async function handleApiRequest(request, env, url) {
   }
 
   if (method === 'GET' && pathname === '/api/orders/track') {
+    const rl = await db.checkRateLimit(`track:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse(
+        request,
+        429,
+        { error: `Too many tracking lookups. Please wait ${rl.retryAfterSec}s.` },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
     const orderId = (url.searchParams.get('orderId') || '').trim().toUpperCase();
     if (!orderId) return jsonResponse(request, 400, { error: 'Order ID is required' });
     const order = await db.getOrderById(orderId);
     if (!order) {
       return jsonResponse(request, 404, { error: `No order found with ID "${orderId}".` });
     }
+    const authUser = await getVerifiedSessionUser(request, env, db);
+    const isOwnerOrAdmin = Boolean(
+      authUser &&
+        (authUser.role === 'ADMIN' ||
+          (order.userId && order.userId === authUser.id) ||
+          (authUser.email &&
+            order.customer &&
+            order.customer.email &&
+            authUser.email.toLowerCase() === order.customer.email.toLowerCase()))
+    );
     return jsonResponse(request, 200, {
-      order: {
-        orderId: order.orderId,
-        date: order.date,
-        status: order.status,
-        paymentMethod: order.paymentMethod,
-        total: order.total,
-        gstIncluded: order.gstIncluded,
-        items: order.items,
-        customer: {
-          name: order.customer.name,
-          city: order.customer.city,
-          pin: order.customer.pin,
-          gstin: order.customer.gstin,
-        },
-        timeline: buildTimeline(order.status, order.date),
-      },
+      order: sanitizeOrderForPublicTrack(order, isOwnerOrAdmin),
     });
   }
 
   if (method === 'POST' && pathname === '/api/auth/register/request-otp') {
-    const body = await request.json().catch(() => ({}));
-    const { name, email, phone, password, address, city, pin } = body;
+    const rl = await db.checkRateLimit(`otp_ip:${clientIp}`, 6, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse(
+        request,
+        429,
+        { error: `Too many verification requests. Please wait ${rl.retryAfterSec}s.` },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+    const { name, email, phone, password, address, city, pin } = parsed.data;
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPhone = phone ? normalizePhone(phone) : '';
 
@@ -799,8 +1000,9 @@ async function handleApiRequest(request, env, url) {
         error: 'Full name, a valid email address, and password are required.',
       });
     }
-    if (String(password).length < 6) {
-      return jsonResponse(request, 400, { error: 'Password must be at least 6 characters.' });
+    const pwErr = validatePasswordStrength(password, { isAdmin: false });
+    if (pwErr) {
+      return jsonResponse(request, 400, { error: pwErr });
     }
 
     const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: cleanPhone });
@@ -824,20 +1026,20 @@ async function handleApiRequest(request, env, url) {
     if (getEmailProvider(env).provider === 'none') {
       return jsonResponse(request, 503, {
         error:
-          'Email service is not configured yet. Set RESEND_API_KEY secret via Wrangler.',
+          'Email service is not configured yet.',
       });
     }
 
     const otp = generateEmailOtp();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const payload = {
-      name: String(name).trim(),
+      name: String(name).trim().slice(0, 80),
       email: cleanEmail,
       phone: cleanPhone,
       passwordHash: hashPassword(password),
-      address: address ? String(address).trim() : '',
-      city: city ? String(city).trim() : '',
-      pin: pin ? String(pin).trim() : '',
+      address: address ? String(address).trim().slice(0, 240) : '',
+      city: city ? String(city).trim().slice(0, 80) : '',
+      pin: pin ? String(pin).trim().slice(0, 10) : '',
     };
 
     await db.saveEmailOtp({
@@ -854,8 +1056,11 @@ async function handleApiRequest(request, env, url) {
         code: otp,
       });
     } catch (err) {
+      console.error('[KONGPOSH WORKER OTP EMAIL ERROR]', err);
       await db.deleteEmailOtp(cleanEmail).catch(() => {});
-      return jsonResponse(request, 502, { error: err.message });
+      return jsonResponse(request, 502, {
+        error: 'Could not send verification email right now. Please try again shortly.',
+      });
     }
 
     return jsonResponse(request, 200, {
@@ -866,7 +1071,18 @@ async function handleApiRequest(request, env, url) {
   }
 
   if (method === 'POST' && pathname === '/api/auth/register/verify-otp') {
-    const body = await request.json().catch(() => ({}));
+    const rl = await db.checkRateLimit(`verify_ip:${clientIp}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse(
+        request,
+        429,
+        { error: `Too many verification attempts. Please wait ${rl.retryAfterSec}s.` },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+    const body = parsed.data;
     const cleanEmail = String(body.email || '').trim().toLowerCase();
     const code = String(body.code || '').trim();
 
@@ -929,12 +1145,20 @@ async function handleApiRequest(request, env, url) {
     });
     await db.deleteEmailOtp(cleanEmail);
 
-    const token = signSession({ userId: newUser.id, role: newUser.role, name: newUser.name }, secret);
+    const token = signSession(
+      {
+        userId: newUser.id,
+        role: newUser.role,
+        name: newUser.name,
+        pwv: getPasswordFingerprint(newUser.passwordHash),
+      },
+      secret
+    );
     return jsonResponse(
       request,
       201,
       { success: true, user: sanitizeUser(newUser) },
-      { 'Set-Cookie': buildSessionCookie(token, undefined, crossSite) }
+      { 'Set-Cookie': buildSessionCookie(token, undefined, crossSite, isHttps) }
     );
   }
 
@@ -945,24 +1169,47 @@ async function handleApiRequest(request, env, url) {
   }
 
   if (method === 'POST' && pathname === '/api/auth/login') {
-    const body = await request.json().catch(() => ({}));
-    const { identifier, password } = body;
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+    const { identifier, password } = parsed.data;
     if (!identifier || !password) {
       return jsonResponse(request, 400, { error: 'Email/phone and password are required.' });
     }
     const clean = String(identifier).trim();
+    const idRl = await db.checkRateLimit(`login:${clientIp}:${clean.toLowerCase()}`, 8, 15 * 60 * 1000);
+    const ipRl = await db.checkRateLimit(`login_ip:${clientIp}`, 25, 15 * 60 * 1000);
+    if (!idRl.allowed || !ipRl.allowed) {
+      const waitSec = Math.max(idRl.retryAfterSec || 0, ipRl.retryAfterSec || 0, 60);
+      return jsonResponse(
+        request,
+        429,
+        { error: `Too many login attempts. Please wait ${waitSec}s and try again.` },
+        { 'Retry-After': String(waitSec) }
+      );
+    }
+
     const cleanEmail = clean.includes('@') ? clean.toLowerCase() : '';
     const cleanPhone = !clean.includes('@') ? normalizePhone(clean) : '';
     const user = await db.findUserByIdentifier({ email: cleanEmail, phone: cleanPhone, raw: clean });
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return jsonResponse(request, 401, { error: 'Invalid credentials. Please try again.' });
     }
-    const token = signSession({ userId: user.id, role: user.role, name: user.name }, secret);
+    await db.resetRateLimit(`login:${clientIp}:${clean.toLowerCase()}`);
+
+    const token = signSession(
+      {
+        userId: user.id,
+        role: user.role,
+        name: user.name,
+        pwv: getPasswordFingerprint(user.passwordHash),
+      },
+      secret
+    );
     return jsonResponse(
       request,
       200,
       { success: true, user: sanitizeUser(user) },
-      { 'Set-Cookie': buildSessionCookie(token, undefined, crossSite) }
+      { 'Set-Cookie': buildSessionCookie(token, undefined, crossSite, isHttps) }
     );
   }
 
@@ -971,16 +1218,12 @@ async function handleApiRequest(request, env, url) {
       request,
       200,
       { success: true },
-      { 'Set-Cookie': buildSessionCookie('', 0, crossSite) }
+      { 'Set-Cookie': buildSessionCookie('', 0, crossSite, isHttps) }
     );
   }
 
   if (method === 'GET' && pathname === '/api/auth/me') {
-    const session = getSession(request, env);
-    if (!session) {
-      return jsonResponse(request, 200, { authenticated: false, user: null, orders: [] });
-    }
-    const user = await db.getUserById(session.userId);
+    const user = await getVerifiedSessionUser(request, env, db);
     if (!user) {
       return jsonResponse(request, 200, { authenticated: false, user: null, orders: [] });
     }
@@ -993,8 +1236,8 @@ async function handleApiRequest(request, env, url) {
   }
 
   if (pathname.startsWith('/api/admin/')) {
-    const session = getSession(request, env);
-    if (!session || session.role !== 'ADMIN') {
+    const authUser = await getVerifiedSessionUser(request, env, db);
+    if (!authUser || authUser.role !== 'ADMIN') {
       return jsonResponse(request, 403, { error: 'Forbidden. Admin login required.' });
     }
 
@@ -1020,7 +1263,9 @@ async function handleApiRequest(request, env, url) {
 
     if (method === 'PATCH' && pathname.match(/^\/api\/admin\/orders\/[^/]+\/status$/)) {
       const orderId = decodeURIComponent(pathname.split('/')[4]);
-      const { status } = await request.json().catch(() => ({}));
+      const parsed = await readJsonLimited(request);
+      if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+      const { status } = parsed.data;
       if (!ORDER_STATUSES.includes(status)) {
         return jsonResponse(request, 400, { error: 'Invalid status value.' });
       }
@@ -1031,7 +1276,9 @@ async function handleApiRequest(request, env, url) {
 
     if (method === 'PATCH' && pathname.match(/^\/api\/admin\/products\/[^/]+\/stock$/)) {
       const productId = decodeURIComponent(pathname.split('/')[4]);
-      const { stock } = await request.json().catch(() => ({}));
+      const parsed = await readJsonLimited(request);
+      if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+      const { stock } = parsed.data;
       const parsedStock = parseInt(stock, 10);
       if (Number.isNaN(parsedStock) || parsedStock < 0) {
         return jsonResponse(request, 400, { error: 'Stock must be a non-negative integer.' });
@@ -1039,6 +1286,38 @@ async function handleApiRequest(request, env, url) {
       const product = await db.updateProductStock(productId, parsedStock);
       if (!product) return jsonResponse(request, 404, { error: 'Product not found.' });
       return jsonResponse(request, 200, { success: true, product });
+    }
+
+    if (method === 'POST' && pathname === '/api/admin/change-password') {
+      const parsed = await readJsonLimited(request);
+      if (parsed.error) return jsonResponse(request, parsed.status, { error: parsed.error });
+      const { currentPassword, newPassword } = parsed.data;
+      if (!currentPassword || !verifyPassword(currentPassword, authUser.passwordHash)) {
+        return jsonResponse(request, 401, { error: 'Current password is incorrect.' });
+      }
+      const pwErr = validatePasswordStrength(newPassword, { isAdmin: true });
+      if (pwErr) {
+        return jsonResponse(request, 400, { error: pwErr });
+      }
+      const updated = await db.updateUserPassword(authUser.id, hashPassword(newPassword));
+      if (!updated) {
+        return jsonResponse(request, 500, { error: 'Failed to update password.' });
+      }
+      const freshToken = signSession(
+        {
+          userId: updated.id,
+          role: updated.role,
+          name: updated.name,
+          pwv: getPasswordFingerprint(updated.passwordHash),
+        },
+        secret
+      );
+      return jsonResponse(
+        request,
+        200,
+        { success: true, message: 'Admin password updated and prior sessions revoked.' },
+        { 'Set-Cookie': buildSessionCookie(freshToken, undefined, crossSite, isHttps) }
+      );
     }
   }
 
@@ -1048,21 +1327,46 @@ async function handleApiRequest(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const isHttps = url.protocol === 'https:';
     if (request.method.toUpperCase() === 'OPTIONS' && url.pathname.startsWith('/api/')) {
-      return new Response(null, { status: 204, headers: getCorsHeaders(request) });
+      return new Response(null, {
+        status: 204,
+        headers: {
+          ...getSecurityHeaders({ isHttps, isHtml: false }),
+          ...getCorsHeaders(request),
+        },
+      });
     }
 
     if (url.pathname.startsWith('/api/')) {
       try {
         return await handleApiRequest(request, env, url);
       } catch (err) {
-        return jsonResponse(request, 500, { error: err.message || 'Internal server error' });
+        console.error('[KONGPOSH WORKER ERROR]', err);
+        return jsonResponse(request, 500, { error: 'Internal server error' });
       }
     }
 
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      const ctype = headers.get('content-type') || '';
+      const isHtml =
+        ctype.includes('text/html') ||
+        url.pathname === '/' ||
+        url.pathname.endsWith('.html') ||
+        url.pathname === '/admin';
+      const secHeaders = getSecurityHeaders({ isHttps, isHtml });
+      Object.entries(secHeaders).forEach(([k, v]) => headers.set(k, v));
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
     }
-    return new Response('Assets binding missing', { status: 500 });
+    return new Response('Assets binding missing', {
+      status: 500,
+      headers: getSecurityHeaders({ isHttps, isHtml: false }),
+    });
   },
 };
