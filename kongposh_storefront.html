@@ -1623,7 +1623,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: pendingRegPayload.email, code })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           errBox.textContent = data.error || 'Verification failed.';
           errBox.classList.remove('hidden');
@@ -1674,7 +1674,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           try {
             const res = await apiFetch(`/api/orders/track?orderId=${encodeURIComponent(targetId)}`);
             if (res.ok) {
-              const data = await res.json();
+              const data = await res.json().catch(() => ({}));
               if (data.order) foundOrder = data.order;
             }
           } catch {}
@@ -1756,7 +1756,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       try {
         const res = await apiFetch(`/api/batches/${encodeURIComponent(val)}`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.ok && data.verified && data.batch) {
           resEl.className = 'text-xs font-bold text-royal-emerald';
           resEl.textContent = `Batch #${data.batch.code} Verified: ${data.batch.product} (${data.batch.labReport})`;
