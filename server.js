@@ -27,12 +27,14 @@ const {
   verifyEmailOtpHash,
   getEmailProvider,
   sendVerificationOtpEmail,
+  sendPasswordResetOtpEmail,
   sendOrderConfirmationEmail,
 } = require('./src/shared');
 const {
   hashPassword,
   verifyPassword,
   signSession,
+  verifySession,
   getSessionFromRequest,
   makeSessionCookie,
   clearSessionCookie,
@@ -151,6 +153,7 @@ function isCrossSiteHttps(req) {
 async function getVerifiedSessionUser(req) {
   const session = getSessionFromRequest(req);
   if (!session || !session.userId || !session.pwv) return null;
+  if (session.purpose && session.purpose !== 'session') return null;
   const user = await db.getUserById(session.userId);
   if (!user || getPasswordFingerprint(user.passwordHash) !== session.pwv) {
     return null;
@@ -540,6 +543,259 @@ const server = http.createServer(async (req, res) => {
         res,
         400,
         { error: 'Email verification is required. Please request and verify a 6-digit OTP first.' },
+        {},
+        isHttps
+      );
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/forgot-password/request-otp') {
+      const ipRl = await db.checkRateLimit(`forgot_ip:${clientIp}`, 6, 15 * 60 * 1000);
+      if (!ipRl.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: `Too many reset requests. Please wait ${ipRl.retryAfterSec}s.` },
+          { 'Retry-After': String(ipRl.retryAfterSec) },
+          isHttps
+        );
+      }
+      const { email } = await parseJsonBody(req);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!isValidEmail(cleanEmail)) {
+        return sendJson(res, 400, { error: 'Please enter a valid email address.' }, {}, isHttps);
+      }
+      const emailRl = await db.checkRateLimit(`forgot_email:${cleanEmail}`, 5, 15 * 60 * 1000);
+      if (!emailRl.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: `Too many reset requests for this email. Please wait ${emailRl.retryAfterSec}s.` },
+          { 'Retry-After': String(emailRl.retryAfterSec) },
+          isHttps
+        );
+      }
+
+      const user = await db.findUserByIdentifier({ email: cleanEmail });
+      if (!user) {
+        return sendJson(
+          res,
+          404,
+          { error: 'No account found with this email address. Please Sign Up first.' },
+          {},
+          isHttps
+        );
+      }
+      if (user.role === 'ADMIN') {
+        return sendJson(
+          res,
+          403,
+          { error: 'Admin passwords must be changed inside Atelier Admin.' },
+          {},
+          isHttps
+        );
+      }
+
+      const otpKey = `reset:${cleanEmail}`;
+      const prevOtp = await db.getEmailOtp(otpKey);
+      if (prevOtp && prevOtp.created_at) {
+        const elapsedMs = Date.now() - new Date(prevOtp.created_at).getTime();
+        if (elapsedMs < 30000) {
+          const waitSec = Math.ceil((30000 - elapsedMs) / 1000);
+          return sendJson(
+            res,
+            429,
+            { error: `Please wait ${waitSec}s before requesting another reset code.` },
+            {},
+            isHttps
+          );
+        }
+      }
+
+      if (getEmailProvider(process.env).provider === 'none') {
+        return sendJson(res, 503, { error: 'Email service is not configured yet.' }, {}, isHttps);
+      }
+
+      const secret = process.env.SESSION_SECRET || 'kongposh_heritage_craft_secret_2026_kashmir';
+      const otp = generateEmailOtp();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      await db.saveEmailOtp({
+        email: otpKey,
+        codeHash: hashEmailOtp(otpKey, otp, secret),
+        payload: { purpose: 'pw_reset', userId: user.id, email: cleanEmail },
+        expiresAt,
+      });
+
+      try {
+        await sendPasswordResetOtpEmail(process.env, {
+          toEmail: cleanEmail,
+          toName: user.name,
+          code: otp,
+        });
+      } catch (err) {
+        console.error('[KONGPOSH RESET OTP EMAIL ERROR]', err);
+        await db.deleteEmailOtp(otpKey).catch(() => {});
+        return sendJson(
+          res,
+          502,
+          { error: 'Could not send password reset email right now. Please try again shortly.' },
+          {},
+          isHttps
+        );
+      }
+
+      return sendJson(res, 200, { success: true, email: cleanEmail, expiresInSeconds: 600 }, {}, isHttps);
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/forgot-password/verify-otp') {
+      const rl = await db.checkRateLimit(`forgot_verify_ip:${clientIp}`, 15, 15 * 60 * 1000);
+      if (!rl.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: `Too many verification attempts. Please wait ${rl.retryAfterSec}s.` },
+          { 'Retry-After': String(rl.retryAfterSec) },
+          isHttps
+        );
+      }
+      const { email, code } = await parseJsonBody(req);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanCode = String(code || '').trim();
+
+      if (!isValidEmail(cleanEmail) || !/^\d{6}$/.test(cleanCode)) {
+        return sendJson(
+          res,
+          400,
+          { error: 'Enter your email and the 6-digit verification code.' },
+          {},
+          isHttps
+        );
+      }
+
+      const otpKey = `reset:${cleanEmail}`;
+      const record = await db.getEmailOtp(otpKey);
+      if (!record) {
+        return sendJson(
+          res,
+          400,
+          { error: 'No active reset code found. Please request a new code.' },
+          {},
+          isHttps
+        );
+      }
+      if (new Date(record.expires_at).getTime() < Date.now()) {
+        await db.deleteEmailOtp(otpKey);
+        return sendJson(
+          res,
+          400,
+          { error: 'Reset code expired. Please request a new code.' },
+          {},
+          isHttps
+        );
+      }
+      if ((record.attempts || 0) >= 5) {
+        await db.deleteEmailOtp(otpKey);
+        return sendJson(
+          res,
+          429,
+          { error: 'Too many failed attempts. Please request a new reset code.' },
+          {},
+          isHttps
+        );
+      }
+
+      const secret = process.env.SESSION_SECRET || 'kongposh_heritage_craft_secret_2026_kashmir';
+      if (!verifyEmailOtpHash(otpKey, cleanCode, record.code_hash, secret)) {
+        await db.incrementEmailOtpAttempts(otpKey);
+        const remaining = Math.max(0, 4 - (record.attempts || 0));
+        return sendJson(
+          res,
+          400,
+          { error: `Invalid verification code. ${remaining} attempt(s) remaining.` },
+          {},
+          isHttps
+        );
+      }
+
+      const user = await db.findUserByIdentifier({ email: cleanEmail });
+      if (!user || user.role === 'ADMIN') {
+        await db.deleteEmailOtp(otpKey);
+        return sendJson(res, 404, { error: 'Account unavailable for reset.' }, {}, isHttps);
+      }
+
+      await db.deleteEmailOtp(otpKey);
+      const resetToken = signSession(
+        {
+          purpose: 'pw_reset',
+          userId: user.id,
+          email: cleanEmail,
+          pwv: getPasswordFingerprint(user.passwordHash),
+        },
+        10 * 60 * 1000
+      );
+      return sendJson(res, 200, { success: true, email: cleanEmail, resetToken }, {}, isHttps);
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/forgot-password/reset') {
+      const rl = await db.checkRateLimit(`forgot_reset_ip:${clientIp}`, 10, 15 * 60 * 1000);
+      if (!rl.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: `Too many password reset attempts. Please wait ${rl.retryAfterSec}s.` },
+          { 'Retry-After': String(rl.retryAfterSec) },
+          isHttps
+        );
+      }
+      const { resetToken, newPassword, confirmPassword } = await parseJsonBody(req);
+      const tokenData = verifySession(resetToken);
+      if (!tokenData || tokenData.purpose !== 'pw_reset' || !tokenData.userId || !tokenData.pwv) {
+        return sendJson(
+          res,
+          401,
+          { error: 'Reset session expired or invalid. Please verify a fresh code.' },
+          {},
+          isHttps
+        );
+      }
+      if (String(newPassword || '') !== String(confirmPassword || '')) {
+        return sendJson(
+          res,
+          400,
+          { error: 'New password and confirm password do not match.' },
+          {},
+          isHttps
+        );
+      }
+      const pwErr = validatePasswordStrength(newPassword, { isAdmin: false });
+      if (pwErr) {
+        return sendJson(res, 400, { error: pwErr }, {}, isHttps);
+      }
+
+      const user = await db.getUserById(tokenData.userId);
+      if (!user || user.role === 'ADMIN' || getPasswordFingerprint(user.passwordHash) !== tokenData.pwv) {
+        return sendJson(
+          res,
+          401,
+          { error: 'Reset link already used or expired. Please request a new code.' },
+          {},
+          isHttps
+        );
+      }
+
+      const updated = await db.updateUserPassword(user.id, hashPassword(newPassword));
+      if (!updated) {
+        return sendJson(res, 500, { error: 'Could not update password.' }, {}, isHttps);
+      }
+      await db.resetRateLimit(`login:${clientIp}:${(user.email || '').toLowerCase()}`);
+
+      return sendJson(
+        res,
+        200,
+        {
+          success: true,
+          email: updated.email,
+          message: 'Password updated successfully! Please Login with your new password.',
+        },
         {},
         isHttps
       );

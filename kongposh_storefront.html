@@ -1337,6 +1337,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input id="login-pw" type="password" autocomplete="current-password" required placeholder="Password" class="w-full px-3 py-2.5 pr-14 rounded border border-light-outline-variant bg-light-surface text-sm">
               <button type="button" onclick="togglePwVisibility('login-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-label text-light-on-surface-variant hover:text-light-primary">Show</button>
             </div>
+            <div class="flex justify-end -mt-1">
+              <button type="button" onclick="openForgotPasswordStep()" class="text-xs font-label text-light-secondary hover:underline">Forgot Password?</button>
+            </div>
             <button id="btn-login-submit" type="submit" class="py-2.5 rounded bg-[#F5B400] hover:bg-saffron-gold text-[#001E52] font-label font-bold text-label-lg transition-colors">Login</button>
             <p class="text-center text-xs text-light-on-surface-variant pt-1">
               New patron? <button type="button" onclick="switchAuthTab('register')" class="font-bold text-light-primary hover:underline">Create an account (Sign Up)</button>
@@ -1365,6 +1368,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <button type="button" id="btn-resend-otp" onclick="resendRegistrationOtp()" class="font-label text-light-primary hover:underline">Resend Code</button>
               <button type="button" onclick="backToRegForm()" class="font-label text-light-on-surface-variant hover:text-light-primary">Edit Email / Details</button>
             </div>
+          </form>
+          <form id="form-forgot-email" onsubmit="requestForgotPasswordOtp(event)" class="hidden flex-col gap-2.5">
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Enter your registered email address and we will send a 6-digit verification code to reset your password.
+            </p>
+            <input id="forgot-email" type="email" autocomplete="email" required placeholder="Registered Email Address *" class="px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <button id="btn-forgot-send" type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Send Verification Code</button>
+            <p class="text-center text-xs text-light-on-surface-variant pt-1">
+              Remembered your password? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-light-primary hover:underline">Back to Login</button>
+            </p>
+          </form>
+          <form id="form-forgot-otp" onsubmit="verifyForgotPasswordOtp(event)" class="hidden flex-col gap-3">
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Enter the 6-digit reset code sent to <strong id="forgot-target-email" class="text-light-primary"></strong>.
+            </p>
+            <input id="forgot-otp-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" class="px-3 py-3 rounded border border-saffron-gold bg-light-surface text-center font-mono text-2xl tracking-[0.4em] text-light-primary font-bold">
+            <button id="btn-forgot-verify" type="submit" class="py-2.5 rounded bg-light-secondary text-light-on-secondary border border-saffron-gold font-label text-label-lg hover:bg-rose-copper transition-colors">Verify Code</button>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <button type="button" id="btn-forgot-resend" onclick="resendForgotPasswordOtp()" class="font-label text-light-primary hover:underline">Resend Code</button>
+              <button type="button" onclick="openForgotPasswordStep()" class="font-label text-light-on-surface-variant hover:text-light-primary">Change Email</button>
+            </div>
+          </form>
+          <form id="form-forgot-newpw" onsubmit="submitForgotPasswordReset(event)" class="hidden flex-col gap-2.5">
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Code verified for <strong id="forgot-pw-email" class="text-light-primary"></strong>. Set your new password below.
+            </p>
+            <div class="relative">
+              <input id="forgot-new-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="New Password (min 8 chars) *" class="w-full px-3 py-2.5 pr-14 rounded border border-light-outline-variant bg-light-surface text-sm">
+              <button type="button" onclick="togglePwVisibility('forgot-new-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-label text-light-on-surface-variant hover:text-light-primary">Show</button>
+            </div>
+            <div class="relative">
+              <input id="forgot-cfm-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="Confirm New Password *" class="w-full px-3 py-2.5 pr-14 rounded border border-light-outline-variant bg-light-surface text-sm">
+              <button type="button" onclick="togglePwVisibility('forgot-cfm-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-label text-light-on-surface-variant hover:text-light-primary">Show</button>
+            </div>
+            <button id="btn-forgot-confirm" type="submit" class="py-2.5 rounded bg-[#F5B400] hover:bg-saffron-gold text-[#001E52] font-label font-bold text-label-lg transition-colors">Confirm Password Reset</button>
           </form>
         </div>
       `;
@@ -1416,37 +1454,236 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let pendingCheckoutAfterAuth = false;
     let pendingRegPayload = null;
     let otpResendTimer = null;
+    let pendingForgotEmail = '';
+    let pendingResetToken = '';
+    let forgotResendTimer = null;
+
+    function hideAllAuthForms() {
+      ['form-acc-login', 'form-acc-reg', 'form-acc-otp', 'form-forgot-email', 'form-forgot-otp', 'form-forgot-newpw'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        if (id !== 'form-acc-login') el.classList.remove('flex');
+      });
+    }
 
     function switchAuthTab(tab) {
       const loginF = document.getElementById('form-acc-login');
       const regF = document.getElementById('form-acc-reg');
-      const otpF = document.getElementById('form-acc-otp');
       const errBox = document.getElementById('acc-auth-err');
       const okBox = document.getElementById('acc-auth-ok');
       if (errBox) errBox.classList.add('hidden');
       if (okBox) okBox.classList.add('hidden');
+      hideAllAuthForms();
       const tLogin = document.getElementById('tab-acc-login');
       const tReg = document.getElementById('tab-acc-reg');
       if (tab === 'login') {
         loginF.classList.remove('hidden');
-        regF.classList.add('hidden');
-        regF.classList.remove('flex');
-        if (otpF) {
-          otpF.classList.add('hidden');
-          otpF.classList.remove('flex');
-        }
         tLogin.className = 'font-bold text-light-primary border-b-2 border-light-primary pb-1';
         tReg.className = 'text-light-on-surface-variant pb-1';
       } else {
-        loginF.classList.add('hidden');
         regF.classList.remove('hidden');
         regF.classList.add('flex');
-        if (otpF) {
-          otpF.classList.add('hidden');
-          otpF.classList.remove('flex');
-        }
         tReg.className = 'font-bold text-light-primary border-b-2 border-light-primary pb-1';
         tLogin.className = 'text-light-on-surface-variant pb-1';
+      }
+    }
+
+    function openForgotPasswordStep() {
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+      hideAllAuthForms();
+      const emailF = document.getElementById('form-forgot-email');
+      emailF.classList.remove('hidden');
+      emailF.classList.add('flex');
+      const typedLogin = (document.getElementById('login-id')?.value || '').trim();
+      const emailInput = document.getElementById('forgot-email');
+      if (emailInput) {
+        if (!emailInput.value && typedLogin.includes('@')) {
+          emailInput.value = typedLogin;
+        }
+        setTimeout(() => emailInput.focus(), 50);
+      }
+    }
+
+    function startForgotResendCooldown(seconds = 30) {
+      clearInterval(forgotResendTimer);
+      const btn = document.getElementById('btn-forgot-resend');
+      if (!btn) return;
+      let left = seconds;
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      btn.textContent = `Resend in ${left}s`;
+      forgotResendTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(forgotResendTimer);
+          btn.disabled = false;
+          btn.classList.remove('opacity-50');
+          btn.textContent = 'Resend Code';
+        } else {
+          btn.textContent = `Resend in ${left}s`;
+        }
+      }, 1000);
+    }
+
+    async function sendForgotOtpRequest(email) {
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const sendBtn = document.getElementById('btn-forgot-send');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending Code...';
+      }
+      try {
+        const res = await apiFetch('/api/auth/forgot-password/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Could not send reset verification code.';
+          errBox.classList.remove('hidden');
+          return false;
+        }
+        pendingForgotEmail = data.email || email;
+        pendingResetToken = '';
+        hideAllAuthForms();
+        const otpF = document.getElementById('form-forgot-otp');
+        otpF.classList.remove('hidden');
+        otpF.classList.add('flex');
+        document.getElementById('forgot-target-email').textContent = pendingForgotEmail;
+        document.getElementById('forgot-otp-code').value = '';
+        okBox.textContent = 'Reset verification code sent! Check your inbox or spam folder.';
+        okBox.classList.remove('hidden');
+        startForgotResendCooldown(30);
+        setTimeout(() => document.getElementById('forgot-otp-code')?.focus(), 50);
+        return true;
+      } catch {
+        errBox.textContent = 'Network error while sending reset code.';
+        errBox.classList.remove('hidden');
+        return false;
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send Verification Code';
+        }
+      }
+    }
+
+    async function requestForgotPasswordOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      await sendForgotOtpRequest(email);
+    }
+
+    async function resendForgotPasswordOtp() {
+      if (!pendingForgotEmail) return;
+      await sendForgotOtpRequest(pendingForgotEmail);
+    }
+
+    async function verifyForgotPasswordOtp(e) {
+      e.preventDefault();
+      if (!pendingForgotEmail) return;
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const btn = document.getElementById('btn-forgot-verify');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const code = document.getElementById('forgot-otp-code').value.trim();
+        const res = await apiFetch('/api/auth/forgot-password/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: pendingForgotEmail, code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.resetToken) {
+          errBox.textContent = data.error || 'Verification failed.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        clearInterval(forgotResendTimer);
+        pendingResetToken = data.resetToken;
+        hideAllAuthForms();
+        const pwF = document.getElementById('form-forgot-newpw');
+        pwF.classList.remove('hidden');
+        pwF.classList.add('flex');
+        document.getElementById('forgot-pw-email').textContent = pendingForgotEmail;
+        document.getElementById('forgot-new-pw').value = '';
+        document.getElementById('forgot-cfm-pw').value = '';
+        okBox.textContent = 'Code verified! Enter and confirm your new password below.';
+        okBox.classList.remove('hidden');
+        setTimeout(() => document.getElementById('forgot-new-pw')?.focus(), 50);
+      } catch {
+        errBox.textContent = 'Network error while verifying reset code.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Code';
+      }
+    }
+
+    async function submitForgotPasswordReset(e) {
+      e.preventDefault();
+      if (!pendingResetToken) return;
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const btn = document.getElementById('btn-forgot-confirm');
+      const newPassword = document.getElementById('forgot-new-pw').value;
+      const confirmPassword = document.getElementById('forgot-cfm-pw').value;
+
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+      if (newPassword !== confirmPassword) {
+        errBox.textContent = 'New password and confirm password do not match.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating Password...';
+      try {
+        const res = await apiFetch('/api/auth/forgot-password/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            resetToken: pendingResetToken,
+            newPassword,
+            confirmPassword
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Could not update password.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const resetEmail = data.email || pendingForgotEmail;
+        pendingForgotEmail = '';
+        pendingResetToken = '';
+        switchAuthTab('login');
+        const loginIdEl = document.getElementById('login-id');
+        if (loginIdEl && resetEmail) loginIdEl.value = resetEmail;
+        const loginPwEl = document.getElementById('login-pw');
+        if (loginPwEl) loginPwEl.value = '';
+        okBox.textContent = data.message || 'Password updated! Please Login with your new password.';
+        okBox.classList.remove('hidden');
+        showToast('Password updated — please Login');
+        setTimeout(() => document.getElementById('login-pw')?.focus(), 50);
+      } catch {
+        errBox.textContent = 'Network error while updating password.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Password Reset';
       }
     }
 
@@ -1788,6 +2025,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (id === 'account-dialog') {
             dlg.addEventListener('close', () => {
               pendingCheckoutAfterAuth = false;
+              pendingForgotEmail = '';
+              pendingResetToken = '';
+              clearInterval(otpResendTimer);
+              clearInterval(forgotResendTimer);
             });
           }
         }

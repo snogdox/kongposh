@@ -448,10 +448,10 @@ function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
 }
 
-function signSession(payload, secret) {
+function signSession(payload, secret, ttlMs = 30 * 24 * 60 * 60 * 1000) {
   const data = {
     ...payload,
-    exp: Date.now() + 30 * 24 * 60 * 60 * 1000,
+    exp: Date.now() + ttlMs,
   };
   const encoded = Buffer.from(JSON.stringify(data)).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
@@ -720,6 +720,29 @@ async function sendVerificationOtpEmail(env, { toEmail, toName, code }) {
   });
 }
 
+async function sendPasswordResetOtpEmail(env, { toEmail, toName, code }) {
+  const safeName = escapeHtml(toName || 'Patron');
+  const htmlContent = wrapRoyalEmailHtml(`
+    <p style="margin: 0 0 12px; font-size: 15px;">Greetings ${safeName},</p>
+    <p style="margin: 0 0 20px; font-size: 14px; color: #444650; line-height: 1.5;">
+      We received a request to reset your Kong Posh account password. Enter the 6-digit verification code below to set a new password:
+    </p>
+    <div style="background: #F5F3F0; border: 1px solid #D49B27; padding: 18px; text-align: center; margin: 0 0 20px;">
+      <span style="font-family: monospace; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #001E52;">${escapeHtml(code)}</span>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #757781;">
+      This password reset code expires in 10 minutes. If you did not request a password reset, you can safely ignore this email.
+    </p>
+  `);
+  return sendTransactionalEmail(env, {
+    toEmail,
+    toName,
+    subject: `${code} is your Kong Posh password reset code`,
+    htmlContent,
+    textContent: `Your Kong Posh Royal Atelier password reset code is ${code}. It expires in 10 minutes.`,
+  });
+}
+
 async function sendOrderConfirmationEmail(env, order) {
   const toEmail = order?.customer?.email;
   if (!isValidEmail(toEmail)) return null;
@@ -793,5 +816,6 @@ module.exports = {
   getEmailProvider,
   sendTransactionalEmail,
   sendVerificationOtpEmail,
+  sendPasswordResetOtpEmail,
   sendOrderConfirmationEmail,
 };

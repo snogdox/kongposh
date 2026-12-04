@@ -10,8 +10,8 @@ const {
 
 const SESSION_SECRET = process.env.SESSION_SECRET || 'kongposh_heritage_craft_secret_2026_kashmir';
 
-function signSession(payload) {
-  return signToken(payload, SESSION_SECRET);
+function signSession(payload, ttlMs) {
+  return signToken(payload, SESSION_SECRET, ttlMs);
 }
 
 function verifySession(token) {
