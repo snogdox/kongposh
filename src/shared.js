@@ -190,6 +190,7 @@ function mapUserFromRow(r) {
     address: r.address || '',
     city: r.city || '',
     pin: r.pin || '',
+    emailVerified: Boolean(r.email_verified),
     createdAt: r.created_at,
   };
 }
@@ -339,6 +340,7 @@ function validateAndBuildOrder(body, products, sessionUserId = null) {
       createdAt: now.toISOString(),
       customer: {
         name: String(customer.name).trim(),
+        email: customer.email ? String(customer.email).trim().toLowerCase() : '',
         phone: normalizePhone(customer.phone),
         address: String(customer.address).trim(),
         city: String(customer.city).trim(),
@@ -416,6 +418,204 @@ function buildSessionCookie(token, maxAgeSeconds = 30 * 24 * 60 * 60, crossSiteH
   return `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; ${sameSite}; Path=/; Max-Age=${maxAgeSeconds}`;
 }
 
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function generateEmailOtp() {
+  return String(crypto.randomInt(100000, 999999));
+}
+
+function hashEmailOtp(email, code, secret) {
+  const normalized = String(email || '').trim().toLowerCase();
+  return crypto.createHmac('sha256', secret).update(`${normalized}:${String(code || '').trim()}`).digest('hex');
+}
+
+function verifyEmailOtpHash(email, code, storedHash, secret) {
+  if (!storedHash || !code) return false;
+  const expected = hashEmailOtp(email, code, secret);
+  const a = Buffer.from(String(storedHash), 'hex');
+  const b = Buffer.from(expected, 'hex');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getEmailProvider(env = {}) {
+  const resendKey = String(env.RESEND_API_KEY || '').trim();
+  const resendFrom = String(env.RESEND_FROM_EMAIL || 'noreply@sarwaraltaf.in').trim();
+  if (resendKey) {
+    return {
+      provider: 'resend',
+      apiKey: resendKey,
+      fromEmail: resendFrom,
+      senderName: String(env.EMAIL_SENDER_NAME || env.BREVO_SENDER_NAME || 'Kong Posh Royal Atelier').trim(),
+    };
+  }
+  const brevoKey = String(env.BREVO_API_KEY || '').trim();
+  const brevoFrom = String(env.BREVO_SENDER_EMAIL || '').trim();
+  if (brevoKey && brevoFrom) {
+    return {
+      provider: 'brevo',
+      apiKey: brevoKey,
+      fromEmail: brevoFrom,
+      senderName: String(env.EMAIL_SENDER_NAME || env.BREVO_SENDER_NAME || 'Kong Posh Royal Atelier').trim(),
+    };
+  }
+  return { provider: 'none' };
+}
+
+async function sendTransactionalEmail(env, { toEmail, toName, subject, htmlContent, textContent }) {
+  const cfg = getEmailProvider(env);
+  if (cfg.provider === 'none') {
+    throw new Error(
+      'Email service is not configured yet. Set RESEND_API_KEY and RESEND_FROM_EMAIL (or BREVO secrets).'
+    );
+  }
+
+  if (cfg.provider === 'resend') {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `${cfg.senderName} <${cfg.fromEmail}>`,
+        to: [toEmail],
+        subject,
+        html: htmlContent,
+        text: textContent,
+      }),
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = null;
+    }
+    if (!res.ok) {
+      const detail = (json && (json.message || json.name)) || `Resend HTTP ${res.status}`;
+      throw new Error(`Email delivery failed: ${detail}`);
+    }
+    return json;
+  }
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': cfg.apiKey,
+    },
+    body: JSON.stringify({
+      sender: { name: cfg.senderName, email: cfg.fromEmail },
+      to: [{ email: toEmail, name: toName || toEmail }],
+      subject,
+      htmlContent,
+      textContent,
+    }),
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  if (!res.ok) {
+    const detail = (json && (json.message || json.code)) || `Brevo HTTP ${res.status}`;
+    throw new Error(`Email delivery failed: ${detail}`);
+  }
+  return json;
+}
+
+function wrapRoyalEmailHtml(innerHtml) {
+  return `
+    <div style="font-family: Georgia, serif; background-color: #FBF9F6; padding: 32px 16px; color: #1B1C1A;">
+      <div style="max-width: 540px; margin: 0 auto; background: #FFFFFF; border: 1px solid #C5C6D1; border-top: 4px solid #D49B27;">
+        <div style="background-color: #001E52; color: #FFFFFF; padding: 24px; text-align: center;">
+          <div style="font-size: 22px; font-weight: bold; letter-spacing: 2px;">KONG POSH</div>
+          <div style="font-size: 11px; color: #D49B27; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px;">Kashmir Royal Atelier</div>
+        </div>
+        <div style="padding: 28px 24px; font-family: Arial, sans-serif;">
+          ${innerHtml}
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+async function sendVerificationOtpEmail(env, { toEmail, toName, code }) {
+  const safeName = escapeHtml(toName || 'Patron');
+  const htmlContent = wrapRoyalEmailHtml(`
+    <p style="margin: 0 0 12px; font-size: 15px;">Greetings ${safeName},</p>
+    <p style="margin: 0 0 20px; font-size: 14px; color: #444650; line-height: 1.5;">
+      Enter the 6-digit verification code below to verify your email address and complete your Kong Posh Patron registration:
+    </p>
+    <div style="background: #F5F3F0; border: 1px solid #D49B27; padding: 18px; text-align: center; margin: 0 0 20px;">
+      <span style="font-family: monospace; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #001E52;">${escapeHtml(code)}</span>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #757781;">
+      This verification code expires in 10 minutes. If you did not request an account, you may ignore this message.
+    </p>
+  `);
+  return sendTransactionalEmail(env, {
+    toEmail,
+    toName,
+    subject: `${code} is your Kong Posh verification code`,
+    htmlContent,
+    textContent: `Your Kong Posh Royal Atelier verification code is ${code}. It expires in 10 minutes.`,
+  });
+}
+
+async function sendOrderConfirmationEmail(env, order) {
+  const toEmail = order?.customer?.email;
+  if (!isValidEmail(toEmail)) return null;
+  const safeName = escapeHtml(order.customer.name || 'Patron');
+  const itemsHtml = (order.items || [])
+    .map(
+      (i) =>
+        `<tr>
+          <td style="padding: 8px 0; border-bottom: 1px solid #EAE8E5; font-size: 13px;">${escapeHtml(i.qty)} &times; ${escapeHtml(i.title)} (${escapeHtml(i.variant)})</td>
+          <td style="padding: 8px 0; border-bottom: 1px solid #EAE8E5; font-size: 13px; text-align: right; font-weight: bold;">₹${Number(i.lineTotal || 0).toLocaleString('en-IN')}</td>
+        </tr>`
+    )
+    .join('');
+
+  const htmlContent = wrapRoyalEmailHtml(`
+    <p style="margin: 0 0 10px; font-size: 15px;">Thank you, ${safeName},</p>
+    <p style="margin: 0 0 18px; font-size: 14px; color: #444650; line-height: 1.5;">
+      Your Kong Posh order <strong>${escapeHtml(order.orderId)}</strong> is confirmed and scheduled for insured dispatch from Kashmir.
+    </p>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 16px;">
+      ${itemsHtml}
+      <tr>
+        <td style="padding: 12px 0 0; font-size: 14px; font-weight: bold; color: #001E52;">Order Total (${escapeHtml(order.paymentMethod)})</td>
+        <td style="padding: 12px 0 0; font-size: 16px; font-weight: bold; text-align: right; color: #001E52;">₹${Number(order.total || 0).toLocaleString('en-IN')}</td>
+      </tr>
+    </table>
+    <p style="margin: 0; font-size: 12px; color: #757781;">
+      Shipping to: ${escapeHtml(order.customer.address)}, ${escapeHtml(order.customer.city)} - ${escapeHtml(order.customer.pin)}
+    </p>
+  `);
+  return sendTransactionalEmail(env, {
+    toEmail,
+    toName: order.customer.name,
+    subject: `Order Confirmed: ${order.orderId} — Kong Posh Royal Atelier`,
+    htmlContent,
+    textContent: `Thank you ${order.customer.name}. Your Kong Posh order ${order.orderId} (Total: Rs ${order.total}) is confirmed.`,
+  });
+}
+
 module.exports = {
   COOKIE_NAME,
   ORDER_STATUSES,
@@ -436,4 +636,12 @@ module.exports = {
   verifySession,
   parseCookieHeader,
   buildSessionCookie,
+  isValidEmail,
+  generateEmailOtp,
+  hashEmailOtp,
+  verifyEmailOtpHash,
+  getEmailProvider,
+  sendTransactionalEmail,
+  sendVerificationOtpEmail,
+  sendOrderConfirmationEmail,
 };

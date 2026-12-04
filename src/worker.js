@@ -22,6 +22,13 @@ const {
   verifySession,
   parseCookieHeader,
   buildSessionCookie,
+  isValidEmail,
+  generateEmailOtp,
+  hashEmailOtp,
+  verifyEmailOtpHash,
+  getEmailProvider,
+  sendVerificationOtpEmail,
+  sendOrderConfirmationEmail,
 } = shared;
 
 const SCHEMA_BOOTSTRAP_SQL = `
@@ -60,6 +67,16 @@ CREATE TABLE IF NOT EXISTS public.kongposh_users (
   address TEXT DEFAULT '',
   city TEXT DEFAULT '',
   pin TEXT DEFAULT '',
+  email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.kongposh_users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS public.kongposh_email_otps (
+  email TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  attempts INT NOT NULL DEFAULT 0,
+  expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS public.kongposh_orders (
@@ -351,8 +368,8 @@ function getAdapter(env) {
           await ensurePostgresSchemaAndSeed(client);
           const { rows } = await client.query(
             `INSERT INTO public.kongposh_users
-              (id, name, email, phone, password_hash, role, address, city, pin)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+              (id, name, email, phone, password_hash, role, address, city, pin, email_verified)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
              RETURNING *`,
             [
               user.id,
@@ -364,6 +381,7 @@ function getAdapter(env) {
               user.address || '',
               user.city || '',
               user.pin || '',
+              Boolean(user.emailVerified),
             ]
           );
           return mapUserFromRow(rows[0]);
@@ -383,11 +401,107 @@ function getAdapter(env) {
             address: user.address || '',
             city: user.city || '',
             pin: user.pin || '',
+            email_verified: Boolean(user.emailVerified),
           }),
         });
         return mapUserFromRow(rows[0]);
       }
       throw new Error('Database not configured yet. Run: npx wrangler secret put DATABASE_URL');
+    },
+
+    async saveEmailOtp({ email, codeHash, payload, expiresAt }) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (mode === 'postgres') {
+        return withPgClient(env, async (client) => {
+          await ensurePostgresSchemaAndSeed(client);
+          const { rows } = await client.query(
+            `INSERT INTO public.kongposh_email_otps (email, code_hash, payload, attempts, expires_at, created_at)
+             VALUES ($1, $2, $3::jsonb, 0, $4, NOW())
+             ON CONFLICT (email) DO UPDATE SET
+               code_hash = EXCLUDED.code_hash,
+               payload = EXCLUDED.payload,
+               attempts = 0,
+               expires_at = EXCLUDED.expires_at,
+               created_at = NOW()
+             RETURNING *`,
+            [cleanEmail, codeHash, JSON.stringify(payload), expiresAt]
+          );
+          return rows[0];
+        });
+      }
+      if (mode === 'supabase') {
+        const rows = await sbRest(env, 'kongposh_email_otps', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify({
+            email: cleanEmail,
+            code_hash: codeHash,
+            payload,
+            attempts: 0,
+            expires_at: expiresAt,
+            created_at: new Date().toISOString(),
+          }),
+        });
+        return rows[0];
+      }
+      throw new Error('Database not configured yet. Run: npx wrangler secret put DATABASE_URL');
+    },
+
+    async getEmailOtp(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (mode === 'postgres') {
+        return withPgClient(env, async (client) => {
+          await ensurePostgresSchemaAndSeed(client);
+          const { rows } = await client.query(
+            'SELECT * FROM public.kongposh_email_otps WHERE email = $1 LIMIT 1',
+            [cleanEmail]
+          );
+          return rows[0] || null;
+        });
+      }
+      if (mode === 'supabase') {
+        const rows = await sbRest(
+          env,
+          `kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=1`
+        );
+        return rows[0] || null;
+      }
+      return null;
+    },
+
+    async incrementEmailOtpAttempts(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (mode === 'postgres') {
+        return withPgClient(env, async (client) => {
+          await client.query(
+            'UPDATE public.kongposh_email_otps SET attempts = attempts + 1 WHERE email = $1',
+            [cleanEmail]
+          );
+        });
+      }
+      if (mode === 'supabase') {
+        const rec = await this.getEmailOtp(cleanEmail);
+        if (rec) {
+          await sbRest(env, `kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ attempts: (rec.attempts || 0) + 1 }),
+          });
+        }
+      }
+    },
+
+    async deleteEmailOtp(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (mode === 'postgres') {
+        return withPgClient(env, async (client) => {
+          await client.query('DELETE FROM public.kongposh_email_otps WHERE email = $1', [cleanEmail]);
+        });
+      }
+      if (mode === 'supabase') {
+        await sbRest(env, `kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}`, {
+          method: 'DELETE',
+        });
+      }
     },
 
     async createOrder(order) {
@@ -596,6 +710,7 @@ async function handleApiRequest(request, env, url) {
       service: 'Kongposh Heritage Storefront Worker API',
       runtime: 'cloudflare-workers',
       database: db.mode,
+      emailProvider: getEmailProvider(env).provider,
       productsCount: products.length,
       ordersCount: orders.length,
     });
@@ -631,7 +746,12 @@ async function handleApiRequest(request, env, url) {
     if (built.error) {
       return jsonResponse(request, built.status, { error: built.error });
     }
+    if (!built.order.customer.email && session) {
+      const acct = await db.getUserById(session.userId).catch(() => null);
+      if (acct && acct.email) built.order.customer.email = acct.email;
+    }
     const createdOrder = await db.createOrder(built.order);
+    await sendOrderConfirmationEmail(env, createdOrder).catch(() => {});
     return jsonResponse(request, 201, {
       success: true,
       order: {
@@ -668,37 +788,147 @@ async function handleApiRequest(request, env, url) {
     });
   }
 
-  if (method === 'POST' && pathname === '/api/auth/register') {
+  if (method === 'POST' && pathname === '/api/auth/register/request-otp') {
     const body = await request.json().catch(() => ({}));
     const { name, email, phone, password, address, city, pin } = body;
-    if (!name || !password || (!email && !phone)) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPhone = phone ? normalizePhone(phone) : '';
+
+    if (!name || !isValidEmail(cleanEmail) || !password) {
       return jsonResponse(request, 400, {
-        error: 'Name, password, and either email or mobile number are required.',
+        error: 'Full name, a valid email address, and password are required.',
       });
     }
     if (String(password).length < 6) {
       return jsonResponse(request, 400, { error: 'Password must be at least 6 characters.' });
     }
-    const cleanEmail = email ? String(email).trim().toLowerCase() : '';
-    const cleanPhone = phone ? normalizePhone(phone) : '';
+
     const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: cleanPhone });
     if (existing) {
       return jsonResponse(request, 409, {
         error: 'An account with this email or mobile already exists.',
       });
     }
-    const newUser = await db.createUser({
-      id: `usr_${crypto.randomUUID().slice(0, 8)}`,
+
+    const prevOtp = await db.getEmailOtp(cleanEmail);
+    if (prevOtp && prevOtp.created_at) {
+      const elapsedMs = Date.now() - new Date(prevOtp.created_at).getTime();
+      if (elapsedMs < 30000) {
+        const waitSec = Math.ceil((30000 - elapsedMs) / 1000);
+        return jsonResponse(request, 429, {
+          error: `Please wait ${waitSec}s before requesting another verification code.`,
+        });
+      }
+    }
+
+    if (getEmailProvider(env).provider === 'none') {
+      return jsonResponse(request, 503, {
+        error:
+          'Email service is not configured yet. Set RESEND_API_KEY secret via Wrangler.',
+      });
+    }
+
+    const otp = generateEmailOtp();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const payload = {
       name: String(name).trim(),
       email: cleanEmail,
       phone: cleanPhone,
       passwordHash: hashPassword(password),
-      role: 'USER',
       address: address ? String(address).trim() : '',
       city: city ? String(city).trim() : '',
       pin: pin ? String(pin).trim() : '',
+    };
+
+    await db.saveEmailOtp({
+      email: cleanEmail,
+      codeHash: hashEmailOtp(cleanEmail, otp, secret),
+      payload,
+      expiresAt,
+    });
+
+    try {
+      await sendVerificationOtpEmail(env, {
+        toEmail: cleanEmail,
+        toName: payload.name,
+        code: otp,
+      });
+    } catch (err) {
+      await db.deleteEmailOtp(cleanEmail).catch(() => {});
+      return jsonResponse(request, 502, { error: err.message });
+    }
+
+    return jsonResponse(request, 200, {
+      success: true,
+      email: cleanEmail,
+      expiresInSeconds: 600,
+    });
+  }
+
+  if (method === 'POST' && pathname === '/api/auth/register/verify-otp') {
+    const body = await request.json().catch(() => ({}));
+    const cleanEmail = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').trim();
+
+    if (!isValidEmail(cleanEmail) || !/^\d{6}$/.test(code)) {
+      return jsonResponse(request, 400, {
+        error: 'Enter your email and the 6-digit verification code.',
+      });
+    }
+
+    const record = await db.getEmailOtp(cleanEmail);
+    if (!record) {
+      return jsonResponse(request, 400, {
+        error: 'No pending verification found. Please request a new code.',
+      });
+    }
+
+    if (new Date(record.expires_at).getTime() < Date.now()) {
+      await db.deleteEmailOtp(cleanEmail);
+      return jsonResponse(request, 400, {
+        error: 'Verification code expired. Please request a new code.',
+      });
+    }
+
+    if ((record.attempts || 0) >= 5) {
+      await db.deleteEmailOtp(cleanEmail);
+      return jsonResponse(request, 429, {
+        error: 'Too many failed attempts. Please request a new verification code.',
+      });
+    }
+
+    if (!verifyEmailOtpHash(cleanEmail, code, record.code_hash, secret)) {
+      await db.incrementEmailOtpAttempts(cleanEmail);
+      const remaining = Math.max(0, 4 - (record.attempts || 0));
+      return jsonResponse(request, 400, {
+        error: `Invalid verification code. ${remaining} attempt(s) remaining.`,
+      });
+    }
+
+    const p = record.payload || {};
+    const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: p.phone || '' });
+    if (existing) {
+      await db.deleteEmailOtp(cleanEmail);
+      return jsonResponse(request, 409, {
+        error: 'An account with this email or mobile already exists.',
+      });
+    }
+
+    const newUser = await db.createUser({
+      id: `usr_${crypto.randomUUID().slice(0, 8)}`,
+      name: p.name,
+      email: cleanEmail,
+      phone: p.phone || '',
+      passwordHash: p.passwordHash,
+      role: 'USER',
+      address: p.address || '',
+      city: p.city || '',
+      pin: p.pin || '',
+      emailVerified: true,
       createdAt: new Date().toISOString(),
     });
+    await db.deleteEmailOtp(cleanEmail);
+
     const token = signSession({ userId: newUser.id, role: newUser.role, name: newUser.name }, secret);
     return jsonResponse(
       request,
@@ -706,6 +936,12 @@ async function handleApiRequest(request, env, url) {
       { success: true, user: sanitizeUser(newUser) },
       { 'Set-Cookie': buildSessionCookie(token, undefined, crossSite) }
     );
+  }
+
+  if (method === 'POST' && pathname === '/api/auth/register') {
+    return jsonResponse(request, 400, {
+      error: 'Email verification is required. Please request and verify a 6-digit OTP first.',
+    });
   }
 
   if (method === 'POST' && pathname === '/api/auth/login') {

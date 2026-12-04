@@ -59,10 +59,12 @@ function getDefaultData() {
         address: 'Residency Road, Lal Chowk',
         city: 'Srinagar',
         pin: '190001',
+        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
     ],
     orders: [],
+    emailOtps: [],
   };
 }
 
@@ -432,8 +434,8 @@ async function createUser(user) {
   if (activeMode === 'postgres' && pgPool) {
     const { rows } = await pgPool.query(
       `INSERT INTO public.kongposh_users
-        (id, name, email, phone, password_hash, role, address, city, pin)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        (id, name, email, phone, password_hash, role, address, city, pin, email_verified)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING *`,
       [
         user.id,
@@ -445,6 +447,7 @@ async function createUser(user) {
         user.address || '',
         user.city || '',
         user.pin || '',
+        Boolean(user.emailVerified),
       ]
     );
     return mapUserFromRow(rows[0]);
@@ -468,9 +471,120 @@ async function createUser(user) {
       address: user.address || '',
       city: user.city || '',
       pin: user.pin || '',
+      email_verified: Boolean(user.emailVerified),
     }),
   });
   return mapUserFromRow(rows[0]);
+}
+
+async function saveEmailOtp({ email, codeHash, payload, expiresAt }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (activeMode === 'postgres' && pgPool) {
+    const { rows } = await pgPool.query(
+      `INSERT INTO public.kongposh_email_otps (email, code_hash, payload, attempts, expires_at, created_at)
+       VALUES ($1, $2, $3::jsonb, 0, $4, NOW())
+       ON CONFLICT (email) DO UPDATE SET
+         code_hash = EXCLUDED.code_hash,
+         payload = EXCLUDED.payload,
+         attempts = 0,
+         expires_at = EXCLUDED.expires_at,
+         created_at = NOW()
+       RETURNING *`,
+      [cleanEmail, codeHash, JSON.stringify(payload), expiresAt]
+    );
+    return rows[0];
+  }
+  if (activeMode !== 'supabase') {
+    const db = readLocalDb();
+    db.emailOtps = (db.emailOtps || []).filter((o) => o.email !== cleanEmail);
+    const rec = {
+      email: cleanEmail,
+      code_hash: codeHash,
+      payload,
+      attempts: 0,
+      expires_at: expiresAt,
+      created_at: new Date().toISOString(),
+    };
+    db.emailOtps.push(rec);
+    writeLocalDb(db);
+    return rec;
+  }
+  const rows = await sbRequest('kongposh_email_otps', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({
+      email: cleanEmail,
+      code_hash: codeHash,
+      payload,
+      attempts: 0,
+      expires_at: expiresAt,
+      created_at: new Date().toISOString(),
+    }),
+  });
+  return rows[0];
+}
+
+async function getEmailOtp(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (activeMode === 'postgres' && pgPool) {
+    const { rows } = await pgPool.query(
+      'SELECT * FROM public.kongposh_email_otps WHERE email = $1 LIMIT 1',
+      [cleanEmail]
+    );
+    return rows[0] || null;
+  }
+  if (activeMode !== 'supabase') {
+    const db = readLocalDb();
+    return (db.emailOtps || []).find((o) => o.email === cleanEmail) || null;
+  }
+  const rows = await sbRequest(
+    `kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=1`
+  );
+  return rows[0] || null;
+}
+
+async function incrementEmailOtpAttempts(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (activeMode === 'postgres' && pgPool) {
+    await pgPool.query(
+      'UPDATE public.kongposh_email_otps SET attempts = attempts + 1 WHERE email = $1',
+      [cleanEmail]
+    );
+    return;
+  }
+  if (activeMode !== 'supabase') {
+    const db = readLocalDb();
+    const rec = (db.emailOtps || []).find((o) => o.email === cleanEmail);
+    if (rec) {
+      rec.attempts = (rec.attempts || 0) + 1;
+      writeLocalDb(db);
+    }
+    return;
+  }
+  const rec = await getEmailOtp(cleanEmail);
+  if (rec) {
+    await sbRequest(`kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ attempts: (rec.attempts || 0) + 1 }),
+    });
+  }
+}
+
+async function deleteEmailOtp(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (activeMode === 'postgres' && pgPool) {
+    await pgPool.query('DELETE FROM public.kongposh_email_otps WHERE email = $1', [cleanEmail]);
+    return;
+  }
+  if (activeMode !== 'supabase') {
+    const db = readLocalDb();
+    db.emailOtps = (db.emailOtps || []).filter((o) => o.email !== cleanEmail);
+    writeLocalDb(db);
+    return;
+  }
+  await sbRequest(`kongposh_email_otps?email=eq.${encodeURIComponent(cleanEmail)}`, {
+    method: 'DELETE',
+  });
 }
 
 async function createOrder(order) {
@@ -641,6 +755,10 @@ module.exports = {
   findUserByIdentifier,
   getUserById,
   createUser,
+  saveEmailOtp,
+  getEmailOtp,
+  incrementEmailOtpAttempts,
+  deleteEmailOtp,
   createOrder,
   getOrderById,
   getUserOrders,

@@ -35,10 +35,10 @@ async function main() {
   check(health.ok && health.data.ok === true, 'GET /api/health returns ok');
 
   const prods = await req('/api/products');
-  check(prods.ok && prods.data.products.length === 4, 'GET /api/products returns 4 products');
+  check(prods.ok && prods.data.products.length >= 6, 'GET /api/products returns at least 6 royal products');
 
-  const batch = await req('/api/batches/PK-24');
-  check(batch.ok && batch.data.verified === true, 'GET /api/batches/PK-24 verifies GI batch');
+  const batch = await req('/api/batches/KP-2026-PMP09');
+  check(batch.ok && batch.data.verified === true, 'GET /api/batches/KP-2026-PMP09 verifies GI batch');
 
   const orderRes = await req('/api/orders', {
     method: 'POST',
@@ -51,10 +51,10 @@ async function main() {
         pin: '190001',
       },
       paymentMethod: 'Cash on Delivery (COD)',
-      items: [{ productId: 'saffron-mongra', variant: '2g', qty: 1 }],
+      items: [{ productId: 'grand-saffron-reserve', variant: '5g Reserve Tin', qty: 1 }],
     },
   });
-  check(orderRes.status === 201 && orderRes.data.order.total === 1450, 'POST /api/orders calculates price server-side and creates order');
+  check(orderRes.status === 201 && orderRes.data.order.total === 2450, 'POST /api/orders calculates price server-side and creates order');
 
   const orderId = orderRes.data.order?.orderId;
   const trackRes = await req(`/api/orders/track?orderId=${encodeURIComponent(orderId)}`);

@@ -15,6 +15,13 @@ const {
   buildTimeline,
   filterProducts,
   validateAndBuildOrder,
+  isValidEmail,
+  generateEmailOtp,
+  hashEmailOtp,
+  verifyEmailOtpHash,
+  getEmailProvider,
+  sendVerificationOtpEmail,
+  sendOrderConfirmationEmail,
 } = require('./src/shared');
 const {
   hashPassword,
@@ -136,6 +143,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         service: 'Kongposh Heritage Storefront API',
         database: db.getDatabaseMode(),
+        emailProvider: getEmailProvider(process.env).provider,
         productsCount: products.length,
         ordersCount: orders.length,
       });
@@ -171,8 +179,13 @@ const server = http.createServer(async (req, res) => {
       if (built.error) {
         return sendJson(res, built.status, { error: built.error });
       }
+      if (!built.order.customer.email && session) {
+        const acct = await db.getUserById(session.userId).catch(() => null);
+        if (acct && acct.email) built.order.customer.email = acct.email;
+      }
 
       const createdOrder = await db.createOrder(built.order);
+      await sendOrderConfirmationEmail(process.env, createdOrder).catch(() => {});
       return sendJson(res, 201, {
         success: true,
         order: {
@@ -214,37 +227,135 @@ const server = http.createServer(async (req, res) => {
     // =========================================================================
     // 3. PATRON & ADMIN AUTHENTICATION APIs
     // =========================================================================
-    if (method === 'POST' && pathname === '/api/auth/register') {
+    if (method === 'POST' && pathname === '/api/auth/register/request-otp') {
       const { name, email, phone, password, address, city, pin } = await parseJsonBody(req);
-      if (!name || !password || (!email && !phone)) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanPhone = phone ? normalizePhone(phone) : '';
+
+      if (!name || !isValidEmail(cleanEmail) || !password) {
         return sendJson(res, 400, {
-          error: 'Name, password, and either email or mobile number are required.',
+          error: 'Full name, a valid email address, and password are required.',
         });
       }
       if (String(password).length < 6) {
         return sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
       }
 
-      const cleanEmail = email ? String(email).trim().toLowerCase() : '';
-      const cleanPhone = phone ? normalizePhone(phone) : '';
-
       const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: cleanPhone });
       if (existing) {
         return sendJson(res, 409, { error: 'An account with this email or mobile already exists.' });
       }
 
-      const newUser = await db.createUser({
-        id: `usr_${crypto.randomUUID().slice(0, 8)}`,
+      const prevOtp = await db.getEmailOtp(cleanEmail);
+      if (prevOtp && prevOtp.created_at) {
+        const elapsedMs = Date.now() - new Date(prevOtp.created_at).getTime();
+        if (elapsedMs < 30000) {
+          const waitSec = Math.ceil((30000 - elapsedMs) / 1000);
+          return sendJson(res, 429, {
+            error: `Please wait ${waitSec}s before requesting another verification code.`,
+          });
+        }
+      }
+
+      if (getEmailProvider(process.env).provider === 'none') {
+        return sendJson(res, 503, {
+          error:
+            'Email service is not configured yet. Add RESEND_API_KEY in .env.',
+        });
+      }
+
+      const secret = process.env.SESSION_SECRET || 'kongposh_heritage_craft_secret_2026_kashmir';
+      const otp = generateEmailOtp();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      const payload = {
         name: String(name).trim(),
         email: cleanEmail,
         phone: cleanPhone,
         passwordHash: hashPassword(password),
-        role: 'USER',
         address: address ? String(address).trim() : '',
         city: city ? String(city).trim() : '',
         pin: pin ? String(pin).trim() : '',
+      };
+
+      await db.saveEmailOtp({
+        email: cleanEmail,
+        codeHash: hashEmailOtp(cleanEmail, otp, secret),
+        payload,
+        expiresAt,
+      });
+
+      try {
+        await sendVerificationOtpEmail(process.env, {
+          toEmail: cleanEmail,
+          toName: payload.name,
+          code: otp,
+        });
+      } catch (err) {
+        await db.deleteEmailOtp(cleanEmail).catch(() => {});
+        return sendJson(res, 502, { error: err.message });
+      }
+
+      return sendJson(res, 200, { success: true, email: cleanEmail, expiresInSeconds: 600 });
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/register/verify-otp') {
+      const { email, code } = await parseJsonBody(req);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanCode = String(code || '').trim();
+
+      if (!isValidEmail(cleanEmail) || !/^\d{6}$/.test(cleanCode)) {
+        return sendJson(res, 400, { error: 'Enter your email and the 6-digit verification code.' });
+      }
+
+      const record = await db.getEmailOtp(cleanEmail);
+      if (!record) {
+        return sendJson(res, 400, {
+          error: 'No pending verification found. Please request a new code.',
+        });
+      }
+      if (new Date(record.expires_at).getTime() < Date.now()) {
+        await db.deleteEmailOtp(cleanEmail);
+        return sendJson(res, 400, {
+          error: 'Verification code expired. Please request a new code.',
+        });
+      }
+      if ((record.attempts || 0) >= 5) {
+        await db.deleteEmailOtp(cleanEmail);
+        return sendJson(res, 429, {
+          error: 'Too many failed attempts. Please request a new verification code.',
+        });
+      }
+
+      const secret = process.env.SESSION_SECRET || 'kongposh_heritage_craft_secret_2026_kashmir';
+      if (!verifyEmailOtpHash(cleanEmail, cleanCode, record.code_hash, secret)) {
+        await db.incrementEmailOtpAttempts(cleanEmail);
+        const remaining = Math.max(0, 4 - (record.attempts || 0));
+        return sendJson(res, 400, {
+          error: `Invalid verification code. ${remaining} attempt(s) remaining.`,
+        });
+      }
+
+      const p = record.payload || {};
+      const existing = await db.findUserByIdentifier({ email: cleanEmail, phone: p.phone || '' });
+      if (existing) {
+        await db.deleteEmailOtp(cleanEmail);
+        return sendJson(res, 409, { error: 'An account with this email or mobile already exists.' });
+      }
+
+      const newUser = await db.createUser({
+        id: `usr_${crypto.randomUUID().slice(0, 8)}`,
+        name: p.name,
+        email: cleanEmail,
+        phone: p.phone || '',
+        passwordHash: p.passwordHash,
+        role: 'USER',
+        address: p.address || '',
+        city: p.city || '',
+        pin: p.pin || '',
+        emailVerified: true,
         createdAt: new Date().toISOString(),
       });
+      await db.deleteEmailOtp(cleanEmail);
 
       const token = signSession({ userId: newUser.id, role: newUser.role, name: newUser.name });
       return sendJson(
@@ -253,6 +364,12 @@ const server = http.createServer(async (req, res) => {
         { success: true, user: sanitizeUser(newUser) },
         { 'Set-Cookie': makeSessionCookie(token, undefined, isCrossSiteHttps(req)) }
       );
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/register') {
+      return sendJson(res, 400, {
+        error: 'Email verification is required. Please request and verify a 6-digit OTP first.',
+      });
     }
 
     if (method === 'POST' && pathname === '/api/auth/login') {

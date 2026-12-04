@@ -45,6 +45,19 @@ CREATE TABLE IF NOT EXISTS public.kongposh_users (
   address TEXT DEFAULT '',
   city TEXT DEFAULT '',
   pin TEXT DEFAULT '',
+  email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.kongposh_users
+  ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS public.kongposh_email_otps (
+  email TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  attempts INT NOT NULL DEFAULT 0,
+  expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -77,6 +90,7 @@ ALTER TABLE public.kongposh_products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kongposh_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.kongposh_email_otps ENABLE ROW LEVEL SECURITY;
 
 -- Public read access for products & GI batches
 DROP POLICY IF EXISTS "Public read products" ON public.kongposh_products;

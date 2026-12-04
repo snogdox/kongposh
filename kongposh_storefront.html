@@ -741,6 +741,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <label class="font-label text-label-sm text-light-primary block mb-1">Full Name *</label>
             <input id="co-name" type="text" required placeholder="Aarav Razdan" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
           </div>
+          <div class="sm:col-span-2">
+            <label class="font-label text-label-sm text-light-primary block mb-1">Email (for order receipt)</label>
+            <input id="co-email" type="email" placeholder="patron@example.com" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
+          </div>
           <div>
             <label class="font-label text-label-sm text-light-primary block mb-1">Mobile (+91) *</label>
             <input id="co-phone" type="tel" required placeholder="+91 98100 12345" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface text-sm">
@@ -1148,6 +1152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (userProfile) {
         if (userProfile.name) document.getElementById('co-name').value = userProfile.name;
+        if (userProfile.email) document.getElementById('co-email').value = userProfile.email;
         if (userProfile.phone) document.getElementById('co-phone').value = userProfile.phone;
         if (userProfile.address) document.getElementById('co-address').value = userProfile.address;
         if (userProfile.city) document.getElementById('co-city').value = userProfile.city;
@@ -1160,6 +1165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function submitOrder(e) {
       e.preventDefault();
       const name = document.getElementById('co-name').value.trim();
+      const email = document.getElementById('co-email').value.trim();
       const phone = document.getElementById('co-phone').value.trim();
       const pin = document.getElementById('co-pin').value.trim();
       const address = document.getElementById('co-address').value.trim();
@@ -1178,7 +1184,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            customer: { name, phone, address, city, pin, gstin },
+            customer: { name, email, phone, address, city, pin, gstin },
             paymentMethod,
             items: bag.map(i => ({ productId: i.id, variant: i.variant, qty: i.qty }))
           })
@@ -1210,7 +1216,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
 
       if (!userProfile || !userProfile.id) {
-        userProfile = { name, phone, address, city, pin };
+        userProfile = { name, email, phone, address, city, pin };
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
         updateAccountHeaderLabel();
       }
@@ -1258,9 +1264,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const profileHtml = userProfile ? `
         <div class="p-4 rounded bg-light-surface-container-low border border-light-outline-variant flex items-start justify-between gap-2">
           <div>
-            <span class="font-label text-label-sm uppercase text-royal-emerald">${userProfile.role === 'ADMIN' ? 'Royal Atelier Admin' : 'Royal Patron'}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-label text-label-sm uppercase text-royal-emerald">${userProfile.role === 'ADMIN' ? 'Royal Atelier Admin' : 'Royal Patron'}</span>
+              ${userProfile.emailVerified ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-royal-emerald/15 text-royal-emerald text-[10px] font-bold uppercase tracking-wider">Verified</span>` : ''}
+            </div>
             <h3 class="font-headline text-headline-md text-light-primary">${userProfile.name}</h3>
-            <p class="font-body text-body-md text-light-on-surface-variant">${userProfile.phone || userProfile.email || ''}</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">${userProfile.email || userProfile.phone || ''}</p>
             ${userProfile.role === 'ADMIN' ? `<a href="/admin" class="inline-block mt-2 font-label text-label-sm text-light-secondary underline">Open Atelier Admin &rarr;</a>` : ''}
           </div>
           <button type="button" onclick="logoutPatron()" class="font-label text-label-sm text-light-secondary hover:underline">Sign Out</button>
@@ -1271,18 +1280,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" id="tab-acc-login" onclick="switchAuthTab('login')" class="font-bold text-light-primary border-b-2 border-light-primary pb-1">Sign In</button>
             <button type="button" id="tab-acc-reg" onclick="switchAuthTab('register')" class="text-light-on-surface-variant pb-1">Create Account</button>
           </div>
-          <div id="acc-auth-err" class="hidden p-2 rounded bg-light-error-container text-light-on-error-container text-xs"></div>
+          <div id="acc-auth-err" class="hidden p-2.5 rounded bg-light-error-container text-light-on-error-container text-xs"></div>
+          <div id="acc-auth-ok" class="hidden p-2.5 rounded bg-royal-emerald/15 text-royal-emerald text-xs font-bold"></div>
           <form id="form-acc-login" onsubmit="loginPatron(event)" class="flex flex-col gap-2.5">
             <input id="login-id" type="text" required placeholder="Email or Mobile (+91...)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <input id="login-pw" type="password" required placeholder="Password" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
             <button type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Sign In</button>
           </form>
-          <form id="form-acc-reg" onsubmit="registerPatron(event)" class="hidden flex-col gap-2.5">
-            <input id="reg-name" type="text" required placeholder="Full Name" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-phone" type="tel" required placeholder="Mobile (+91...)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-email" type="email" placeholder="Email (optional)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <input id="reg-pw" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
-            <button type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Create Account</button>
+          <form id="form-acc-reg" onsubmit="requestRegistrationOtp(event)" class="hidden flex-col gap-2.5">
+            <input id="reg-name" type="text" required placeholder="Full Name *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-email" type="email" required placeholder="Email Address (for verification) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-phone" type="tel" placeholder="Mobile (+91... optional)" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <input id="reg-pw" type="password" required minlength="6" placeholder="Password (min 6 chars) *" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-sm">
+            <button id="btn-send-otp" type="submit" class="py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Send Verification Code</button>
+          </form>
+          <form id="form-acc-otp" onsubmit="verifyRegistrationOtp(event)" class="hidden flex-col gap-3">
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Enter the 6-digit verification code sent to <strong id="otp-target-email" class="text-light-primary"></strong>.
+            </p>
+            <input id="reg-otp-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" class="px-3 py-3 rounded border border-saffron-gold bg-light-surface text-center font-mono text-2xl tracking-[0.4em] text-light-primary font-bold">
+            <button id="btn-verify-otp" type="submit" class="py-2.5 rounded bg-light-secondary text-light-on-secondary border border-saffron-gold font-label text-label-lg hover:bg-rose-copper transition-colors">Verify &amp; Create Account</button>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <button type="button" id="btn-resend-otp" onclick="resendRegistrationOtp()" class="font-label text-light-primary hover:underline">Resend Code</button>
+              <button type="button" onclick="backToRegForm()" class="font-label text-light-on-surface-variant hover:text-light-primary">Edit Email / Details</button>
+            </div>
           </form>
         </div>
       `;
@@ -1313,24 +1334,72 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('account-dialog').showModal();
     }
 
+    let pendingRegPayload = null;
+    let otpResendTimer = null;
+
     function switchAuthTab(tab) {
       const loginF = document.getElementById('form-acc-login');
       const regF = document.getElementById('form-acc-reg');
+      const otpF = document.getElementById('form-acc-otp');
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
       const tLogin = document.getElementById('tab-acc-login');
       const tReg = document.getElementById('tab-acc-reg');
       if (tab === 'login') {
         loginF.classList.remove('hidden');
         regF.classList.add('hidden');
         regF.classList.remove('flex');
+        if (otpF) {
+          otpF.classList.add('hidden');
+          otpF.classList.remove('flex');
+        }
         tLogin.className = 'font-bold text-light-primary border-b-2 border-light-primary pb-1';
         tReg.className = 'text-light-on-surface-variant pb-1';
       } else {
         loginF.classList.add('hidden');
         regF.classList.remove('hidden');
         regF.classList.add('flex');
+        if (otpF) {
+          otpF.classList.add('hidden');
+          otpF.classList.remove('flex');
+        }
         tReg.className = 'font-bold text-light-primary border-b-2 border-light-primary pb-1';
         tLogin.className = 'text-light-on-surface-variant pb-1';
       }
+    }
+
+    function backToRegForm() {
+      const regF = document.getElementById('form-acc-reg');
+      const otpF = document.getElementById('form-acc-otp');
+      document.getElementById('acc-auth-err').classList.add('hidden');
+      document.getElementById('acc-auth-ok').classList.add('hidden');
+      otpF.classList.add('hidden');
+      otpF.classList.remove('flex');
+      regF.classList.remove('hidden');
+      regF.classList.add('flex');
+    }
+
+    function startResendCooldown(seconds = 30) {
+      clearInterval(otpResendTimer);
+      const btn = document.getElementById('btn-resend-otp');
+      if (!btn) return;
+      let left = seconds;
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      btn.textContent = `Resend in ${left}s`;
+      otpResendTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(otpResendTimer);
+          btn.disabled = false;
+          btn.classList.remove('opacity-50');
+          btn.textContent = 'Resend Code';
+        } else {
+          btn.textContent = `Resend in ${left}s`;
+        }
+      }, 1000);
     }
 
     async function loginPatron(e) {
@@ -1357,30 +1426,107 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       showToast(`Signed in as ${userProfile.name}`);
     }
 
-    async function registerPatron(e) {
-      e.preventDefault();
+    async function sendOtpRequest(payload) {
       const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const sendBtn = document.getElementById('btn-send-otp');
       errBox.classList.add('hidden');
-      const name = document.getElementById('reg-name').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const password = document.getElementById('reg-pw').value;
-      const res = await apiFetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, email, password })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errBox.textContent = data.error || 'Registration failed';
-        errBox.classList.remove('hidden');
-        return;
+      okBox.classList.add('hidden');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending Code...';
       }
-      userProfile = data.user;
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
-      updateAccountHeaderLabel();
-      openAccountModal();
-      showToast('Account created');
+      try {
+        const res = await apiFetch('/api/auth/register/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Could not send verification email.';
+          errBox.classList.remove('hidden');
+          return false;
+        }
+        pendingRegPayload = payload;
+        document.getElementById('form-acc-reg').classList.add('hidden');
+        document.getElementById('form-acc-reg').classList.remove('flex');
+        const otpF = document.getElementById('form-acc-otp');
+        otpF.classList.remove('hidden');
+        otpF.classList.add('flex');
+        document.getElementById('otp-target-email').textContent = data.email;
+        document.getElementById('reg-otp-code').value = '';
+        okBox.textContent = 'Verification code sent! Check your inbox or spam folder.';
+        okBox.classList.remove('hidden');
+        startResendCooldown(30);
+        setTimeout(() => document.getElementById('reg-otp-code').focus(), 50);
+        return true;
+      } catch {
+        errBox.textContent = 'Network error while sending verification email.';
+        errBox.classList.remove('hidden');
+        return false;
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send Verification Code';
+        }
+      }
+    }
+
+    async function requestRegistrationOtp(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('reg-name').value.trim(),
+        email: document.getElementById('reg-email').value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        password: document.getElementById('reg-pw').value
+      };
+      await sendOtpRequest(payload);
+    }
+
+    async function resendRegistrationOtp() {
+      if (!pendingRegPayload) return;
+      await sendOtpRequest(pendingRegPayload);
+    }
+
+    async function verifyRegistrationOtp(e) {
+      e.preventDefault();
+      if (!pendingRegPayload) return;
+      const errBox = document.getElementById('acc-auth-err');
+      const okBox = document.getElementById('acc-auth-ok');
+      const verifyBtn = document.getElementById('btn-verify-otp');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'Verifying...';
+
+      try {
+        const code = document.getElementById('reg-otp-code').value.trim();
+        const res = await apiFetch('/api/auth/register/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: pendingRegPayload.email, code })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Verification failed.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        pendingRegPayload = null;
+        clearInterval(otpResendTimer);
+        userProfile = data.user;
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userProfile));
+        updateAccountHeaderLabel();
+        openAccountModal();
+        showToast('Email verified — Welcome to Kong Posh!');
+      } catch {
+        errBox.textContent = 'Network error during verification.';
+        errBox.classList.remove('hidden');
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Verify & Create Account';
+      }
     }
 
     async function logoutPatron() {

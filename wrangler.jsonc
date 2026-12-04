@@ -6,6 +6,10 @@
   "build": {
     "command": "npm run build"
   },
+  "vars": {
+    "RESEND_FROM_EMAIL": "noreply@sarwaraltaf.in",
+    "EMAIL_SENDER_NAME": "Kong Posh Royal Atelier"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
